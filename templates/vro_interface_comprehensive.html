@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VRO Dashboard - Comprehensive ILRS System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .dashboard-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border-left: 4px solid #007bff;
+        }
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        .dashboard-card.danger {
+            border-left-color: #dc3545;
+        }
+        .dashboard-card.warning {
+            border-left-color: #ffc107;
+        }
+        .dashboard-card.success {
+            border-left-color: #28a745;
+        }
+        .dashboard-card.info {
+            border-left-color: #17a2b8;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .modal-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+        }
+        .alert-indicator {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #dc3545;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-landmark"></i> ILRS - VRO Dashboard
+            </a>
+            <div class="navbar-nav ms-auto">
+                <span class="navbar-text">
+                    <i class="fas fa-user"></i> {{ vro_user.get_full_name }}
+                </span>
+                <a href="/logout/" class="btn btn-outline-light btn-sm ms-2">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid mt-4">
+        <!-- Statistics Cards -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card stat-card">
+                    <div class="card-body text-center">
+                        <h3>{{ total_parcels }}</h3>
+                        <p class="mb-0">Total Land Parcels</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stat-card">
+                    <div class="card-body text-center">
+                        <h3>{{ active_parcels }}</h3>
+                        <p class="mb-0">Active Parcels</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stat-card">
+                    <div class="card-body text-center">
+                        <h3>{{ pending_mutations }}</h3>
+                        <p class="mb-0">Pending Mutations</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stat-card">
+                    <div class="card-body text-center">
+                        <h3>{{ pending_blockings }}</h3>
+                        <p class="mb-0">Pending Blockings</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Function Cards -->
+        <div class="row">
+            <!-- Land Record Digitization -->
+            <div class="col-md-4 mb-4">
+                <div class="card dashboard-card info" onclick="openDigitizationModal()">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <i class="fas fa-file-alt"></i> Land Record Digitization
+                        </h5>
+                        <p class="card-text">Create new land records and digitize existing documents</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="badge bg-info">New</span>
+                            <small class="text-muted">Click to start</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mutation Request -->
+            <div class="col-md-4 mb-4">
+                <div class="card dashboard-card warning" onclick="openMutationModal()">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <i class="fas fa-exchange-alt"></i> Mutation Request
+                            <span class="alert-indicator">{{ pending_mutations }}</span>
+                        </h5>
+                        <p class="card-text">Initiate sale, inheritance, or correction mutations</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="badge bg-warning">Critical</span>
+                            <small class="text-muted">Consent required</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Record Blocking -->
+            <div class="col-md-4 mb-4">
+                <div class="card dashboard-card danger" onclick="openBlockingModal()">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <i class="fas fa-ban"></i> Record Blocking
+                            <span class="alert-indicator">{{ pending_blockings }}</span>
+                        </h5>
+                        <p class="card-text">Block land records for disputes or legal cases</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="badge bg-danger">Anti-Abuse</span>
+                            <small class="text-muted">Approval required</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sale / Inheritance -->
+            <div class="col-md-4 mb-4">
+                <div class="card dashboard-card success" onclick="openSaleModal()">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <i class="fas fa-handshake"></i> Sale / Inheritance
+                        </h5>
+                        <p class="card-text">Process land sale and inheritance requests</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="badge bg-success">Document</span>
+                            <small class="text-muted">Consent needed</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- View Land Details -->
+            <div class="col-md-4 mb-4">
+                <div class="card dashboard-card info" onclick="openLandDetailsModal()">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <i class="fas fa-search"></i> View Land Details
+                        </h5>
+                        <p class="card-text">Access land parcel information (alerts sent)</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="badge bg-info">Access</span>
+                            <small class="text-muted">Mandatory alerts</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Document Upload -->
+            <div class="col-md-4 mb-4">
+                <div class="card dashboard-card info" onclick="openDocumentModal()">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <i class="fas fa-upload"></i> Document Upload
+                        </h5>
+                        <p class="card-text">Upload and verify land documents</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="badge bg-info">OCR</span>
+                            <small class="text-muted">Auto-verify</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Risk Analysis -->
+            <div class="col-md-4 mb-4">
+                <div class="card dashboard-card warning" onclick="runAIRiskAnalysis()">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <i class="fas fa-brain"></i> AI Risk Analysis
+                        </h5>
+                        <p class="card-text">Run AI risk assessment on land records</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="badge bg-warning">AI</span>
+                            <small class="text-muted">Risk scoring</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Consent Status -->
+            <div class="col-md-4 mb-4">
+                <div class="card dashboard-card info" onclick="openConsentStatusModal()">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <i class="fas fa-check-circle"></i> Consent Status
+                        </h5>
+                        <p class="card-text">View owner and nominee consent status</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="badge bg-info">Status</span>
+                            <small class="text-muted">Real-time</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- OTP Registration -->
+            <div class="col-md-4 mb-4">
+                <div class="card dashboard-card success" onclick="openOTPModal()">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <i class="fas fa-mobile-alt"></i> OTP Registration
+                        </h5>
+                        <p class="card-text">Register owners/nominees with OTP verification</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="badge bg-success">Secure</span>
+                            <small class="text-muted">SMS OTP</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Digitization Modal -->
+    <div class="modal fade" id="digitizationModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">New Land Record Digitization</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="digitizationForm">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Survey Number</label>
+                                    <input type="text" class="form-control" name="survey_number" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Village</label>
+                                    <input type="text" class="form-control" name="village" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Mandal</label>
+                                    <input type="text" class="form-control" name="mandal" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">District</label>
+                                    <input type="text" class="form-control" name="district" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Owner Name</label>
+                                    <input type="text" class="form-control" name="owner_name" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Owner Mobile</label>
+                                    <input type="tel" class="form-control" name="owner_mobile" value="8341590704" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Nominee Mobile</label>
+                            <input type="tel" class="form-control" name="nominee_mobile" value="7093211385">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Upload Documents</label>
+                            <input type="file" class="form-control" name="document" accept=".pdf,.jpg,.jpeg,.png">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="submitDigitization()">Submit</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mutation Modal -->
+    <div class="modal fade" id="mutationModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">New Mutation Request</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="mutationForm">
+                        <div class="mb-3">
+                            <label class="form-label">ULPID</label>
+                            <input type="text" class="form-control" name="ulpid" placeholder="TS-2023-RR-CHV-001-001" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Mutation Reason</label>
+                            <select class="form-control" name="mutation_reason" required>
+                                <option value="">Select Reason</option>
+                                <option value="SALE">Sale</option>
+                                <option value="INHERITANCE">Inheritance</option>
+                                <option value="CORRECTION">Correction</option>
+                                <option value="GIFT">Gift</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Supporting Documents</label>
+                            <input type="file" class="form-control" name="document" accept=".pdf,.jpg,.jpeg,.png">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="submitMutation()">Submit</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Blocking Modal -->
+    <div class="modal fade" id="blockingModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">New Blocking Request</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="blockingForm">
+                        <div class="mb-3">
+                            <label class="form-label">ULPID</label>
+                            <input type="text" class="form-control" name="ulpid" placeholder="TS-2023-RR-CHV-001-001" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Blocking Reason</label>
+                            <select class="form-control" name="blocking_reason" required>
+                                <option value="">Select Reason</option>
+                                <option value="COURT_CASE">Court Case</option>
+                                <option value="DISPUTE">Dispute</option>
+                                <option value="GOVT_ORDER">Government Order</option>
+                                <option value="FRAUD_SUSPECTED">Fraud Suspected</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Justification (Mandatory)</label>
+                            <textarea class="form-control" name="justification" rows="3" required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Legal Reference Number</label>
+                            <input type="text" class="form-control" name="legal_reference">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Supporting Documents</label>
+                            <input type="file" class="form-control" name="document" accept=".pdf,.jpg,.jpeg,.png">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="submitBlocking()">Submit</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Land Details Modal -->
+    <div class="modal fade" id="landDetailsModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Land Details</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="landDetailsForm">
+                        <div class="mb-3">
+                            <label class="form-label">ULPID</label>
+                            <input type="text" class="form-control" name="ulpid" placeholder="TS-2023-RR-CHV-001-001" required>
+                        </div>
+                    </form>
+                    <div id="landDetailsResult"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary" onclick="getLandDetails()">View Details</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Consent Status Modal -->
+    <div class="modal fade" id="consentStatusModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Consent Status</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="consentStatusForm">
+                        <div class="mb-3">
+                            <label class="form-label">ULPID</label>
+                            <input type="text" class="form-control" name="ulpid" placeholder="TS-2023-RR-CHV-001-001" required>
+                        </div>
+                    </form>
+                    <div id="consentStatusResult"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary" onclick="getConsentStatus()">Check Status</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- OTP Modal -->
+    <div class="modal fade" id="otpModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">OTP Registration</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="otpForm">
+                        <div class="mb-3">
+                            <label class="form-label">Mobile Number</label>
+                            <input type="tel" class="form-control" name="mobile_number" placeholder="8341590704" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">User Type</label>
+                            <select class="form-control" name="user_type" required>
+                                <option value="OWNER">Owner</option>
+                                <option value="NOMINEE">Nominee</option>
+                                <option value="TAHSILDAR">Tahsildar</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="sendOTP()">Send OTP</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alert Toast -->
+    <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 11">
+        <div id="alertToast" class="toast" role="alert">
+            <div class="toast-header">
+                <strong class="me-auto">ILRS System</strong>
+                <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+            </div>
+            <div class="toast-body" id="toastMessage">
+                Message
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Get CSRF token
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+        const csrftoken = getCookie('csrftoken');
+
+        // Show alert
+        function showAlert(message, type = 'success') {
+            const toastElement = document.getElementById('alertToast');
+            const toastMessage = document.getElementById('toastMessage');
+            
+            toastMessage.textContent = message;
+            const toast = new bootstrap.Toast(toastElement);
+            toast.show();
+        }
+
+        // Modal functions
+        function openDigitizationModal() {
+            const modal = new bootstrap.Modal(document.getElementById('digitizationModal'));
+            modal.show();
+        }
+
+        function openMutationModal() {
+            const modal = new bootstrap.Modal(document.getElementById('mutationModal'));
+            modal.show();
+        }
+
+        function openBlockingModal() {
+            const modal = new bootstrap.Modal(document.getElementById('blockingModal'));
+            modal.show();
+        }
+
+        function openLandDetailsModal() {
+            const modal = new bootstrap.Modal(document.getElementById('landDetailsModal'));
+            modal.show();
+        }
+
+        function openConsentStatusModal() {
+            const modal = new bootstrap.Modal(document.getElementById('consentStatusModal'));
+            modal.show();
+        }
+
+        function openOTPModal() {
+            const modal = new bootstrap.Modal(document.getElementById('otpModal'));
+            modal.show();
+        }
+
+        function openSaleModal() {
+            showAlert('Sale/Inheritance modal - Under development', 'info');
+        }
+
+        function openDocumentModal() {
+            showAlert('Document upload modal - Under development', 'info');
+        }
+
+        // Submit functions
+        function submitDigitization() {
+            const form = document.getElementById('digitizationForm');
+            const formData = new FormData(form);
+            
+            fetch('/api/workflows/digitization/', {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrftoken
+                },
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showAlert(`Digitization request created! ULPID: ${data.ulpid}`, 'success');
+                    bootstrap.Modal.getInstance(document.getElementById('digitizationModal')).hide();
+                    form.reset();
+                } else {
+                    showAlert(`Error: ${data.error}`, 'danger');
+                }
+            })
+            .catch(error => {
+                showAlert(`Error: ${error}`, 'danger');
+            });
+        }
+
+        function submitMutation() {
+            const form = document.getElementById('mutationForm');
+            const formData = new FormData(form);
+            
+            fetch('/api/workflows/mutation/', {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrftoken
+                },
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showAlert(`Mutation request created! Consent required from owner and nominee`, 'success');
+                    bootstrap.Modal.getInstance(document.getElementById('mutationModal')).hide();
+                    form.reset();
+                } else {
+                    showAlert(`Error: ${data.error}`, 'danger');
+                }
+            })
+            .catch(error => {
+                showAlert(`Error: ${error}`, 'danger');
+            });
+        }
+
+        function submitBlocking() {
+            const form = document.getElementById('blockingForm');
+            const formData = new FormData(form);
+            
+            fetch('/api/workflows/blocking/', {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrftoken
+                },
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showAlert(`Blocking request created! Approval required from owner and nominee`, 'success');
+                    bootstrap.Modal.getInstance(document.getElementById('blockingModal')).hide();
+                    form.reset();
+                } else {
+                    showAlert(`Error: ${data.error}`, 'danger');
+                }
+            })
+            .catch(error => {
+                showAlert(`Error: ${error}`, 'danger');
+            });
+        }
+
+        function getLandDetails() {
+            const form = document.getElementById('landDetailsForm');
+            const formData = new FormData(form);
+            const ulpid = formData.get('ulpid');
+            
+            fetch(`/api/workflows/land-details/${ulpid}/`, {
+                method: 'GET'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const details = data.land_details;
+                    const resultDiv = document.getElementById('landDetailsResult');
+                    resultDiv.innerHTML = `
+                        <div class="alert alert-info">
+                            <h6>Land Details - ULPID: ${details.ulpid}</h6>
+                            <p><strong>Owner:</strong> ${details.owner.name} (${details.owner.mobile})</p>
+                            <p><strong>Location:</strong> ${details.village}, ${details.mandal}, ${details.district}</p>
+                            <p><strong>Area:</strong> ${details.area_acres} acres</p>
+                            <p><strong>Status:</strong> ${details.status}</p>
+                            <p><small class="text-muted">Access alerts sent to owner and nominee</small></p>
+                        </div>
+                    `;
+                } else {
+                    showAlert(`Error: ${data.error}`, 'danger');
+                }
+            })
+            .catch(error => {
+                showAlert(`Error: ${error}`, 'danger');
+            });
+        }
+
+        function getConsentStatus() {
+            const form = document.getElementById('consentStatusForm');
+            const formData = new FormData(form);
+            const ulpid = formData.get('ulpid');
+            
+            fetch(`/api/workflows/consent-status/${ulpid}/`, {
+                method: 'GET'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const status = data.consent_status;
+                    const resultDiv = document.getElementById('consentStatusResult');
+                    resultDiv.innerHTML = `
+                        <div class="alert alert-info">
+                            <h6>Consent Status - ULPID: ${ulpid}</h6>
+                            <p><strong>Owner Consent:</strong> <span class="badge bg-${status.owner_consent === 'APPROVED' ? 'success' : 'warning'}">${status.owner_consent}</span></p>
+                            <p><strong>Nominee Consent:</strong> <span class="badge bg-${status.nominee_consent === 'APPROVED' ? 'success' : 'warning'}">${status.nominee_consent}</span></p>
+                            <p><strong>Status:</strong> ${status.status}</p>
+                            ${status.created_date ? `<p><small class="text-muted">Created: ${status.created_date}</small></p>` : ''}
+                        </div>
+                    `;
+                } else {
+                    showAlert(`Error: ${data.error}`, 'danger');
+                }
+            })
+            .catch(error => {
+                showAlert(`Error: ${error}`, 'danger');
+            });
+        }
+
+        function sendOTP() {
+            const form = document.getElementById('otpForm');
+            const formData = new FormData(form);
+            
+            fetch('/api/workflows/otp-verification/', {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrftoken
+                },
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showAlert(`OTP sent to ${formData.get('mobile_number')}. Demo OTP: ${data.otp}`, 'success');
+                    bootstrap.Modal.getInstance(document.getElementById('otpModal')).hide();
+                    form.reset();
+                } else {
+                    showAlert(`Error: ${data.error}`, 'danger');
+                }
+            })
+            .catch(error => {
+                showAlert(`Error: ${error}`, 'danger');
+            });
+        }
+
+        function runAIRiskAnalysis() {
+            const ulpid = prompt('Enter ULPID for AI Risk Analysis:');
+            if (ulpid) {
+                fetch('/api/workflows/ai-risk-analysis/', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': csrftoken,
+                        'Content-Type': 'application/x-www-form-urlencoded'
+                    },
+                    body: `ulpid=${ulpid}`
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showAlert(`AI Risk Analysis Complete! Risk Score: ${data.risk_score}/10 - ${data.risk_reason}`, 'warning');
+                    } else {
+                        showAlert(`Error: ${data.error}`, 'danger');
+                    }
+                })
+                .catch(error => {
+                    showAlert(`Error: ${error}`, 'danger');
+                });
+            }
+        }
+    </script>
+</body>
+</html>

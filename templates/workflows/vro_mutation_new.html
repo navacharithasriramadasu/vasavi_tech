@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>New Mutation - VRO - ILRS</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f5f5f5; padding: 20px; }
+        h1 { color: #333; }
+        form { background: #fff; padding: 20px; border-radius: 6px; max-width: 600px; }
+        .field { margin-bottom: 12px; }
+        label { display: block; font-weight: bold; margin-bottom: 4px; }
+        select, input, textarea { width: 100%; padding: 6px; box-sizing: border-box; }
+        button { padding: 8px 14px; background: #007bff; border: none; color: white; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        .note { margin-top: 10px; color: #555; font-size: 13px; }
+    </style>
+</head>
+<body>
+    <h1>New Mutation Request</h1>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="field">
+            <label>Land Parcel (ULPID)</label>
+            <select name="land_parcel" required>
+                <option value="">-- Select ULPID --</option>
+                {% for parcel in land_parcels %}
+                    <option value="{{ parcel.id }}">{{ parcel.ulpid }} - {{ parcel.current_owner.get_full_name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="field">
+            <label>Mutation Reason</label>
+            <select name="mutation_reason" required>
+                <option value="SALE">Sale</option>
+                <option value="INHERITANCE">Inheritance</option>
+                <option value="CORRECTION">Correction</option>
+            </select>
+        </div>
+        <div class="field">
+            <label>Upload Sale Deed (for Sale)</label>
+            <input type="file" name="sale_deed">
+        </div>
+        <div class="field">
+            <label>Upload Inheritance Certificate (for Inheritance)</label>
+            <input type="file" name="inheritance_certificate">
+        </div>
+        <div class="field">
+            <label>Upload Court Order (if applicable)</label>
+            <input type="file" name="court_order">
+        </div>
+        <div class="field">
+            <label>Other Supporting Documents</label>
+            <input type="file" name="other_documents">
+        </div>
+        <button type="submit">Create Mutation Request</button>
+    </form>
+    <p class="note">
+        Once created, ILRS will mark the parcel as MUTATION_PENDING and immediately send consent SMS to
+        owner (8341590704) and nominee (7093211385). Mutation will not proceed until BOTH approve. AI
+        risk analysis and Tahsildar review happen only after dual consent.
+    </p>
+</body>
+</html>
+

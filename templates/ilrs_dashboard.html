@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ILRS Dashboard - Intelligent Land Registry System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo h1 {
+            font-size: 1.5rem;
+            color: #4a5568;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: #f7fafc;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .card-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .card-description {
+            color: #718096;
+            margin-bottom: 1rem;
+            line-height: 1.6;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #4299e1, #3182ce);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            margin: 0.25rem;
+        }
+
+        .btn:hover {
+            background: linear-gradient(135deg, #3182ce, #2c5282);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(66, 153, 225, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #48bb78, #38a169);
+        }
+
+        .btn-success:hover {
+            background: linear-gradient(135deg, #38a169, #2f855a);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #ed8936, #dd6b20);
+        }
+
+        .btn-warning:hover {
+            background: linear-gradient(135deg, #dd6b20, #c05621);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #f56565, #e53e3e);
+        }
+
+        .btn-danger:hover {
+            background: linear-gradient(135deg, #e53e3e, #c53030);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 1.5rem;
+            border-radius: 12px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #4299e1;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: #718096;
+            font-weight: 500;
+        }
+
+        .flow-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        .flow-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .flow-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .flow-steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+
+        .flow-step {
+            background: #f7fafc;
+            padding: 1rem;
+            border-radius: 8px;
+            border-left: 4px solid #4299e1;
+        }
+
+        .step-number {
+            background: #4299e1;
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .step-title {
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 0.25rem;
+        }
+
+        .step-description {
+            color: #718096;
+            font-size: 0.9rem;
+        }
+
+        .alert {
+            background: #fed7d7;
+            border: 1px solid #feb2b2;
+            color: #c53030;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .alert-success {
+            background: #c6f6d5;
+            border-color: #9ae6b4;
+            color: #22543d;
+        }
+
+        .alert-warning {
+            background: #fefcbf;
+            border-color: #f6e05e;
+            color: #744210;
+        }
+
+        .mobile-menu {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 1rem;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .mobile-menu {
+                display: block;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #4299e1;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <span style="font-size: 2rem;">🏛️</span>
+                <h1>Intelligent Land Registry System</h1>
+            </div>
+            <div class="user-info">
+                <span>👤 {{ user.get_full_name|default:"Guest" }}</span>
+                <span>({{ user.get_user_type_display|default:"Not Logged In" }})</span>
+                <a href="/admin/" class="btn">Admin Panel</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- System Statistics -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number" id="total-land-parcels">-</div>
+                <div class="stat-label">Total Land Parcels</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="active-parcels">-</div>
+                <div class="stat-label">Active Parcels</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="pending-mutations">-</div>
+                <div class="stat-label">Pending Mutations</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="pending-consents">-</div>
+                <div class="stat-label">Pending Consents</div>
+            </div>
+        </div>
+
+        <!-- Quick Actions Dashboard -->
+        <div class="dashboard-grid">
+            <!-- Flow 1: Land Record Digitization -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background: linear-gradient(135deg, #48bb78, #38a169);">
+                        📋
+                    </div>
+                    <div>
+                        <div class="card-title">Land Record Digitization</div>
+                        <div class="card-description">Create digital land records with verification</div>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <p style="color: #718096; margin-bottom: 1rem;">
+                        VRO initiates → Tahsildar verifies → Land becomes active
+                    </p>
+                    <button class="btn btn-success" onclick="initiateDigitization()">
+                        Initiate Digitization
+                    </button>
+                    <button class="btn" onclick="viewDigitizationRequests()">
+                        View Requests
+                    </button>
+                </div>
+            </div>
+
+            <!-- Flow 2: Mutation Request -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background: linear-gradient(135deg, #4299e1, #3182ce);">
+                        🔄
+                    </div>
+                    <div>
+                        <div class="card-title">Mutation Request</div>
+                        <div class="card-description">Transfer land ownership with consent</div>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <p style="color: #718096; margin-bottom: 1rem;">
+                        VRO initiates → Owner+Nominee consent → AI analysis → Human approval
+                    </p>
+                    <button class="btn btn-success" onclick="initiateMutation()">
+                        Initiate Mutation
+                    </button>
+                    <button class="btn" onclick="viewMutationRequests()">
+                        View Requests
+                    </button>
+                </div>
+            </div>
+
+            <!-- Flow 3: Record Blocking -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background: linear-gradient(135deg, #ed8936, #dd6b20);">
+                        🚫
+                    </div>
+                    <div>
+                        <div class="card-title">Record Blocking</div>
+                        <div class="card-description">Block land records with proper notification</div>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <p style="color: #718096; margin-bottom: 1rem;">
+                        Officer initiates → Owner notified → Response processed
+                    </p>
+                    <button class="btn btn-warning" onclick="initiateBlocking()">
+                        Initiate Blocking
+                    </button>
+                    <button class="btn" onclick="viewBlockingRequests()">
+                        View Requests
+                    </button>
+                </div>
+            </div>
+
+            <!-- Flow 4: Feature Phone Consent -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background: linear-gradient(135deg, #9f7aea, #805ad5);">
+                        📱
+                    </div>
+                    <div>
+                        <div class="card-title">Consent Management</div>
+                        <div class="card-description">Provide consent via SMS/IVR/USSD</div>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <p style="color: #718096; margin-bottom: 1rem;">
+                        View pending consent requests and respond via feature phone
+                    </p>
+                    <button class="btn" onclick="viewPendingConsents()">
+                        View Pending Consents
+                    </button>
+                    <button class="btn" onclick="provideConsent()">
+                        Provide Consent
+                    </button>
+                </div>
+            </div>
+
+            <!-- Flow 5: AI Risk Analysis -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background: linear-gradient(135deg, #f56565, #e53e3e);">
+                        🤖
+                    </div>
+                    <div>
+                        <div class="card-title">AI Risk Analysis</div>
+                        <div class="card-description">Fraud detection and risk assessment</div>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <p style="color: #718096; margin-bottom: 1rem;">
+                        AI analyzes patterns and provides risk scores (advisory only)
+                    </p>
+                    <button class="btn" onclick="runAIRiskAnalysis()">
+                        Run AI Analysis
+                    </button>
+                    <button class="btn" onclick="viewRiskReports()">
+                        View Reports
+                    </button>
+                </div>
+            </div>
+
+            <!-- Flow 6: Document Verification -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background: linear-gradient(135deg, #38b2ac, #319795);">
+                        🔍
+                    </div>
+                    <div>
+                        <div class="card-title">Document Verification</div>
+                        <div class="card-description">Detect fake documents and anomalies</div>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <p style="color: #718096; margin-bottom: 1rem;">
+                        OCR + ML analysis to verify document authenticity
+                    </p>
+                    <button class="btn" onclick="verifyDocument()">
+                        Verify Document
+                    </button>
+                    <button class="btn" onclick="viewVerificationReports()">
+                        View Reports
+                    </button>
+                </div>
+            </div>
+
+            <!-- Flow 7: Audit Logs -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background: linear-gradient(135deg, #718096, #4a5568);">
+                        📊
+                    </div>
+                    <div>
+                        <div class="card-title">Audit Logs</div>
+                        <div class="card-description">Immutable audit trail (Vigilance only)</div>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <p style="color: #718096; margin-bottom: 1rem;">
+                        View complete audit trail of all system actions
+                    </p>
+                    <button class="btn" onclick="viewAuditLogs()">
+                        View Audit Logs
+                    </button>
+                    <button class="btn" onclick="exportAuditLogs()">
+                        Export Logs
+                    </button>
+                </div>
+            </div>
+
+            <!-- System Status -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background: linear-gradient(135deg, #48bb78, #38a169);">
+                        ✅
+                    </div>
+                    <div>
+                        <div class="card-title">System Status</div>
+                        <div class="card-description">Real-time system health monitoring</div>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <p style="color: #718096; margin-bottom: 1rem;">
+                        Monitor system health and performance metrics
+                    </p>
+                    <button class="btn btn-success" onclick="refreshSystemStatus()">
+                        Refresh Status
+                    </button>
+                    <button class="btn" onclick="viewSystemHealth()">
+                        Detailed Health
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Critical Flow Information -->
+        <div class="flow-section">
+            <div class="flow-header">
+                <div class="flow-title">🔒 Critical System Rules</div>
+            </div>
+            <div class="alert alert-warning">
+                <strong>STRICT COMPLIANCE REQUIRED:</strong> This system enforces transparency, traceability, and consent. No land record can be changed without owner knowledge and consent.
+            </div>
+            <div class="flow-steps">
+                <div class="flow-step">
+                    <div class="step-number">1</div>
+                    <div class="step-title">No Silent Changes</div>
+                    <div class="step-description">All land state changes require owner alerts</div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-number">2</div>
+                    <div class="step-title">Dual Consent Required</div>
+                    <div class="step-description">Owner + Nominee consent for mutations/blocks</div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-number">3</div>
+                    <div class="step-title">AI Advisory Only</div>
+                    <div class="step-description">AI never approves or rejects automatically</div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-number">4</div>
+                    <div class="step-title">Immutable Audit</div>
+                    <div class="step-description">All actions logged permanently</div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-number">5</div>
+                    <div class="step-title">Feature Phone Support</div>
+                    <div class="step-description">SMS/IVR/USSD for all users</div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-number">6</div>
+                    <div class="step-title">Human Control</div>
+                    <div class="step-description">Officials maintain legal decision authority</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- API Endpoints Reference -->
+        <div class="flow-section">
+            <div class="flow-header">
+                <div class="flow-title">🔗 API Endpoints</div>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem;">
+                <div style="background: #f7fafc; padding: 1rem; border-radius: 8px;">
+                    <strong>Digitization:</strong><br>
+                    POST /api/workflows/digitization/<br>
+                    PUT /api/workflows/digitization/{id}/
+                </div>
+                <div style="background: #f7fafc; padding: 1rem; border-radius: 8px;">
+                    <strong>Mutation:</strong><br>
+                    POST /api/workflows/mutation/<br>
+                    PUT /api/workflows/mutation/{id}/
+                </div>
+                <div style="background: #f7fafc; padding: 1rem; border-radius: 8px;">
+                    <strong>Blocking:</strong><br>
+                    POST /api/workflows/blocking/<br>
+                    PUT /api/workflows/blocking/{id}/
+                </div>
+                <div style="background: #f7fafc; padding: 1rem; border-radius: 8px;">
+                    <strong>Consent:</strong><br>
+                    POST /api/workflows/consent/<br>
+                    GET /api/workflows/consent/pending/
+                </div>
+                <div style="background: #f7fafc; padding: 1rem; border-radius: 8px;">
+                    <strong>AI Risk:</strong><br>
+                    POST /api/workflows/ai-risk/
+                </div>
+                <div style="background: #f7fafc; padding: 1rem; border-radius: 8px;">
+                    <strong>Documents:</strong><br>
+                    POST /api/workflows/document-verification/
+                </div>
+                <div style="background: #f7fafc; padding: 1rem; border-radius: 8px;">
+                    <strong>Audit:</strong><br>
+                    GET /api/workflows/audit/<br>
+                    POST /api/workflows/audit/
+                </div>
+                <div style="background: #f7fafc; padding: 1rem; border-radius: 8px;">
+                    <strong>Status:</strong><br>
+                    GET /api/workflows/system-status/
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API Base URL
+        const API_BASE = '/api/workflows';
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSystemStatus();
+            setInterval(loadSystemStatus, 30000); // Refresh every 30 seconds
+        });
+
+        // Load system status
+        async function loadSystemStatus() {
+            try {
+                const response = await fetch(`${API_BASE}/system-status/`);
+                const stats = await response.json();
+                
+                // Update statistics
+                document.getElementById('total-land-parcels').textContent = stats.land_parcels.total;
+                document.getElementById('active-parcels').textContent = stats.land_parcels.active;
+                document.getElementById('pending-mutations').textContent = stats.requests.mutation_pending;
+                document.getElementById('pending-consents').textContent = stats.consents.pending_owner + stats.consents.pending_nominee;
+                
+            } catch (error) {
+                console.error('Error loading system status:', error);
+                document.getElementById('total-land-parcels').textContent = 'Error';
+                document.getElementById('active-parcels').textContent = 'Error';
+                document.getElementById('pending-mutations').textContent = 'Error';
+                document.getElementById('pending-consents').textContent = 'Error';
+            }
+        }
+
+        // Flow 1: Digitization
+        function initiateDigitization() {
+            alert('Digitization initiation form would open here. This requires VRO permissions.');
+            // TODO: Open digitization form modal
+        }
+
+        function viewDigitizationRequests() {
+            window.location.href = `${API_BASE}/digitization/`;
+        }
+
+        // Flow 2: Mutation
+        function initiateMutation() {
+            alert('Mutation initiation form would open here. This requires VRO permissions.');
+            // TODO: Open mutation form modal
+        }
+
+        function viewMutationRequests() {
+            window.location.href = `${API_BASE}/mutation/`;
+        }
+
+        // Flow 3: Blocking
+        function initiateBlocking() {
+            alert('Blocking initiation form would open here. This requires VRO/Tahsildar permissions.');
+            // TODO: Open blocking form modal
+        }
+
+        function viewBlockingRequests() {
+            window.location.href = `${API_BASE}/blocking/`;
+        }
+
+        // Flow 4: Consent
+        function viewPendingConsents() {
+            window.location.href = `${API_BASE}/consent/pending/`;
+        }
+
+        function provideConsent() {
+            alert('Consent form would open here for SMS/IVR/USSD response.');
+            // TODO: Open consent form modal
+        }
+
+        // Flow 5: AI Risk Analysis
+        function runAIRiskAnalysis() {
+            alert('AI Risk Analysis form would open here. Select request type and ID.');
+            // TODO: Open AI analysis form modal
+        }
+
+        function viewRiskReports() {
+            alert('AI Risk Reports dashboard would open here.');
+            // TODO: Open risk reports dashboard
+        }
+
+        // Flow 6: Document Verification
+        function verifyDocument() {
+            alert('Document upload and verification form would open here.');
+            // TODO: Open document verification form
+        }
+
+        function viewVerificationReports() {
+            alert('Document verification reports would open here.');
+            // TODO: Open verification reports dashboard
+        }
+
+        // Flow 7: Audit Logs
+        function viewAuditLogs() {
+            window.location.href = `${API_BASE}/audit/`;
+        }
+
+        function exportAuditLogs() {
+            alert('Audit log export would be initiated here. Requires Vigilance permissions.');
+            // TODO: Initiate audit log export
+        }
+
+        // System Status
+        function refreshSystemStatus() {
+            loadSystemStatus();
+            alert('System status refreshed!');
+        }
+
+        function viewSystemHealth() {
+            alert('Detailed system health dashboard would open here.');
+            // TODO: Open detailed health dashboard
+        }
+
+        // Utility functions
+        function showLoading(element) {
+            element.innerHTML = '<div class="loading"></div> Loading...';
+        }
+
+        function showError(message) {
+            alert(`Error: ${message}`);
+        }
+
+        function showSuccess(message) {
+            alert(`Success: ${message}`);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>New Record Blocking - VRO - ILRS</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f5f5f5; padding: 20px; }
+        h1 { color: #333; }
+        form { background: #fff; padding: 20px; border-radius: 6px; max-width: 650px; }
+        .field { margin-bottom: 12px; }
+        label { display: block; font-weight: bold; margin-bottom: 4px; }
+        select, input, textarea { width: 100%; padding: 6px; box-sizing: border-box; }
+        button { padding: 8px 14px; background: #d9534f; border: none; color: white; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #c9302c; }
+        .note { margin-top: 10px; color: #555; font-size: 13px; }
+    </style>
+</head>
+<body>
+    <h1>New Record Blocking / Freezing</h1>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="field">
+            <label>Land Parcel (ULPID)</label>
+            <select name="land_parcel" required>
+                <option value="">-- Select ULPID --</option>
+                {% for parcel in land_parcels %}
+                    <option value="{{ parcel.id }}">{{ parcel.ulpid }} - {{ parcel.current_owner.get_full_name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="field">
+            <label>Blocking Reason</label>
+            <select name="blocking_reason" required>
+                <option value="COURT_CASE">Court Case</option>
+                <option value="DISPUTE">Dispute</option>
+                <option value="GOVT_ORDER">Government Order</option>
+                <option value="OTHER">Other</option>
+            </select>
+        </div>
+        <div class="field">
+            <label>Written Justification (mandatory)</label>
+            <textarea name="written_justification" rows="4" required></textarea>
+        </div>
+        <div class="field">
+            <label>Legal Reference Number</label>
+            <input type="text" name="legal_reference_number" required>
+        </div>
+        <div class="field">
+            <label>Court Order (if applicable)</label>
+            <input type="file" name="court_order">
+        </div>
+        <div class="field">
+            <label>Dispute Documentation (if any)</label>
+            <input type="file" name="dispute_documentation">
+        </div>
+        <button type="submit">Propose Blocking</button>
+    </form>
+    <p class="note">
+        On submission, ILRS creates a BlockingRequest with status BLOCKING_PROPOSED and sends alerts to
+        owner (8341590704) and nominee (7093211385) BEFORE any block is applied. If owner contests, the
+        request is escalated to RDO; blocking is applied only after human approval. Silent blocking is
+        technically impossible.
+    </p>
+</body>
+</html>
+

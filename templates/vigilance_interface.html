@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vigilance Dashboard - ILRS</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo h1 {
+            font-size: 1.5rem;
+            color: #4a5568;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: #f7fafc;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .card-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #4299e1, #3182ce);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            margin: 0.25rem;
+        }
+
+        .btn:hover {
+            background: linear-gradient(135deg, #3182ce, #2c5282);
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #f56565, #e53e3e);
+        }
+
+        .btn-danger:hover {
+            background: linear-gradient(135deg, #e53e3e, #c53030);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #ed8936, #dd6b20);
+        }
+
+        .btn-warning:hover {
+            background: linear-gradient(135deg, #dd6b20, #c05621);
+        }
+
+        .search-form {
+            background: #f7fafc;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .search-form input,
+        .search-form select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .audit-item {
+            background: #f7fafc;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 8px;
+            border-left: 4px solid #4299e1;
+        }
+
+        .audit-item.high-risk {
+            border-left-color: #f56565;
+            background: #fff5f5;
+        }
+
+        .audit-item.medium-risk {
+            border-left-color: #ed8936;
+            background: #fffdf7;
+        }
+
+        .alert {
+            background: #fed7d7;
+            border: 1px solid #feb2b2;
+            color: #c53030;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .alert-info {
+            background: #bee3f8;
+            border-color: #90cdf4;
+            color: #2c5282;
+        }
+
+        .alert-warning {
+            background: #fefcbf;
+            border-color: #f6e05e;
+            color: #744210;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 2rem;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: black;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 1.5rem;
+            border-radius: 12px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #4299e1;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: #718096;
+            font-weight: 500;
+        }
+
+        .risk-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
+        }
+
+        .risk-high {
+            background: #fed7d7;
+            color: #c53030;
+        }
+
+        .risk-medium {
+            background: #fefcbf;
+            color: #744210;
+        }
+
+        .risk-low {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 1rem;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <span style="font-size: 2rem;">🏛️</span>
+                <h1>Vigilance Dashboard - ILRS</h1>
+            </div>
+            <div class="user-info">
+                <span>👤 {{ user.get_full_name|default:"Vigilance Officer" }}</span>
+                <span>🆔 {{ user.employee_id|default:"ID-XXX" }}</span>
+                <span>🔍 Read-Only Access</span>
+                <a href="/logout/" class="btn">Logout</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Alert Section -->
+        <div class="alert alert-warning">
+            <strong>🔍 Vigilance Authority:</strong> You have read-only access to all system data for oversight purposes. 
+            You cannot modify land records or approve workflows.
+        </div>
+
+        <!-- Statistics Overview -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number" id="totalActions">-</div>
+                <div class="stat-label">Total System Actions</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="highRiskCases">-</div>
+                <div class="stat-label">High Risk Cases</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="activeOfficers">-</div>
+                <div class="stat-label">Active Officers</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="auditLogs">-</div>
+                <div class="stat-label">Audit Logs Today</div>
+            </div>
+        </div>
+
+        <!-- Dashboard Grid -->
+        <div class="dashboard-grid">
+            <!-- Search by ULPID -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background: linear-gradient(135deg, #4299e1, #3182ce);">
+                        🔍
+                    </div>
+                    <div>
+                        <div class="card-title">Search by ULPID</div>
+                        <div style="color: #718096; font-size: 0.9rem;">Find land parcel audit trail</div>
+                    </div>
+                </div>
+                <div class="search-form">
+                    <input type="text" id="ulpidSearch" placeholder="Enter ULPID (e.g., TS-2023-001-001-001)">
+                    <button class="btn" onclick="searchByULPID()">🔍 Search</button>
+                </div>
+                <div id="ulpidResults"></div>
+            </div>
+
+            <!-- Search by Officer ID -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background: linear-gradient(135deg, #f56565, #e53e3e);">
+                        👮
+                    </div>
+                    <div>
+                        <div class="card-title">Search by Officer ID</div>
+                        <div style="color: #718096; font-size: 0.9rem;">Monitor officer activity</div>
+                    </div>
+                </div>
+                <div class="search-form">
+                    <input type="text" id="officerSearch" placeholder="Enter Officer ID (e.g., VRO-212)">
+                    <select id="officerType">
+                        <option value="">All Officer Types</option>
+                        <option value="VRO">VRO</option>
+                        <option value="TAHSILDAR">Tahsildar</option>
+                        <option value="RDO">RDO</option>
+                    </select>
+                    <button class="btn" onclick="searchByOfficer()">🔍 Search</button>
+                </div>
+                <div id="officerResults"></div>
+            </div>
+
+            <!-- Immutable Audit Logs -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background: linear-gradient(135deg, #9f7aea, #805ad5);">
+                        📊
+                    </div>
+                    <div>
+                        <div class="card-title">Immutable Audit Logs</div>
+                        <div style="color: #718096; font-size: 0.9rem;">Complete system audit trail</div>
+                    </div>
+                </div>
+                <div>
+                    <p style="color: #718096; margin-bottom: 1rem;">
+                        View complete audit trail of all system actions stored immutably
+                    </p>
+                    <button class="btn" onclick="viewAuditLogs()">📊 View Audit Logs</button>
+                    <button class="btn btn-warning" onclick="exportAuditLogs()">📥 Export Logs</button>
+                </div>
+            </div>
+
+            <!-- Officer Activity Patterns -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background: linear-gradient(135deg, #ed8936, #dd6b20);">
+                        📈
+                    </div>
+                    <div>
+                        <div class="card-title">Officer Activity Patterns</div>
+                        <div style="color: #718096; font-size: 0.9rem;">Anomaly detection</div>
+                    </div>
+                </div>
+                <div id="activityPatterns">
+                    <div class="audit-item high-risk">
+                        <strong>🚨 High Activity Alert</strong>
+                        <span class="risk-badge risk-high">HIGH RISK</span>
+                        <p style="margin: 0.5rem 0; color: #718096;">
+                            Officer: VRO-Ramesh (ID-212)<br>
+                            Unusual Pattern: 50 mutations in 24 hours<br>
+                            Normal Average: 5-10 mutations per day<br>
+                            Risk Score: 9.2/10
+                        </p>
+                        <button class="btn btn-danger" onclick="investigateOfficer('VRO-212')">🔍 Investigate</button>
+                    </div>
+                    <div class="audit-item medium-risk">
+                        <strong>⚠️ Unusual Timing</strong>
+                        <span class="risk-badge risk-medium">MEDIUM RISK</span>
+                        <p style="margin: 0.5rem 0; color: #718096;">
+                            Officer: Tahsildar-Suresh (ID-301)<br>
+                            Pattern: Frequent night-time approvals<br>
+                            Time: 2:00 AM - 4:00 AM<br>
+                            Risk Score: 6.8/10
+                        </p>
+                        <button class="btn btn-warning" onclick="investigateOfficer('TAHSILDAR-301')">🔍 Investigate</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent High Risk Cases -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background: linear-gradient(135deg, #f56565, #e53e3e);">
+                        ⚠️
+                    </div>
+                    <div>
+                        <div class="card-title">Recent High Risk Cases</div>
+                        <div style="color: #718096; font-size: 0.9rem;">Suspicious activities</div>
+                    </div>
+                </div>
+                <div id="highRiskCases">
+                    <div class="audit-item high-risk">
+                        <strong>Mutation-789</strong>
+                        <span class="risk-badge risk-high">HIGH RISK</span>
+                        <p style="margin: 0.5rem 0; color: #718096;">
+                            Land: TS-2023-001-002-003<br>
+                            Risk: Multiple ownership changes in 6 months<br>
+                            AI Score: 8.7/10<br>
+                            Status: Under Investigation
+                        </p>
+                        <button class="btn btn-danger" onclick="viewCaseDetails('mutation-789')">🔍 View Details</button>
+                    </div>
+                    <div class="audit-item high-risk">
+                        <strong>Blocking-456</strong>
+                        <span class="risk-badge risk-high">HIGH RISK</span>
+                        <p style="margin: 0.5rem 0; color: #718096;">
+                            Land: TS-2023-001-001-005<br>
+                            Risk: Silent blocking attempt detected<br>
+                            AI Score: 9.1/10<br>
+                            Status: Blocked by System
+                        </p>
+                        <button class="btn btn-danger" onclick="viewCaseDetails('blocking-456')">🔍 View Details</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- System Health Monitor -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background: linear-gradient(135deg, #48bb78, #38a169);">
+                        💻
+                    </div>
+                    <div>
+                        <div class="card-title">System Health Monitor</div>
+                        <div style="color: #718096; font-size: 0.9rem;">Real-time system status</div>
+                    </div>
+                </div>
+                <div id="systemHealth">
+                    <div style="background: #f7fafc; padding: 1rem; margin-bottom: 1rem; border-radius: 8px;">
+                        <strong>🟢 Database Status</strong><br>
+                        <span style="color: #48bb78;">All systems operational</span>
+                    </div>
+                    <div style="background: #f7fafc; padding: 1rem; margin-bottom: 1rem; border-radius: 8px;">
+                        <strong>🟢 Audit Log Integrity</strong><br>
+                        <span style="color: #48bb78;">All logs verified</span>
+                    </div>
+                    <div style="background: #f7fafc; padding: 1rem; margin-bottom: 1rem; border-radius: 8px;">
+                        <strong>🟡 Alert Queue</strong><br>
+                        <span style="color: #ed8936;">3 high-priority alerts pending</span>
+                    </div>
+                    <button class="btn" onclick="refreshSystemHealth()">🔄 Refresh Status</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Audit Log Modal -->
+    <div id="auditModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('auditModal')">&times;</span>
+            <h2>📊 Immutable Audit Log</h2>
+            <div id="auditLogContent">
+                <div style="background: #f7fafc; padding: 1rem; margin-bottom: 1rem; border-radius: 8px;">
+                    <strong>Timestamp:</strong> 2024-01-15 14:30:25 UTC<br>
+                    <strong>Action:</strong> MUTATION_APPROVED<br>
+                    <strong>User:</strong> Tahsildar-Suresh (ID-301)<br>
+                    <strong>ULPID:</strong> TS-2023-001-001-002<br>
+                    <strong>IP Hash:</strong> a1b2c3d4e5f6...<br>
+                    <strong>Checksum:</strong> 7f8a9b0c1d2e3f4g5h6i7j8k9l0m1n2<br>
+                    <strong>Previous State:</strong> Owner: Ramesh Kumar<br>
+                    <strong>New State:</strong> Owner: Suresh Reddy<br>
+                    <strong>Consent Status:</strong> Owner: APPROVED, Nominee: APPROVED<br>
+                    <strong>AI Advisory:</strong> Risk Score: 3.5/10 (Low Risk)<br>
+                    <strong>Legal Remarks:</strong> All documents verified, consent obtained
+                </div>
+                <div style="background: #f7fafc; padding: 1rem; margin-bottom: 1rem; border-radius: 8px;">
+                    <strong>Timestamp:</strong> 2024-01-15 14:25:10 UTC<br>
+                    <strong>Action:</strong> CONSENT_RECEIVED<br>
+                    <strong>User:</strong> LandOwner-Ramesh (ID-101)<br>
+                    <strong>ULPID:</strong> TS-2023-001-001-002<br>
+                    <strong>Consent Type:</strong> MUTATION<br>
+                    <strong>Response:</strong> APPROVED<br>
+                    <strong>Method:</strong> SMS<br>
+                    <strong>IP Hash:</strong> b2c3d4e5f6g7...<br>
+                    <strong>Checksum:</strong> 8g9h0i1j2k3l4m5n6o7p8q9r0s1t2u3
+                </div>
+            </div>
+            <div style="display: flex; gap: 1rem; justify-content: flex-end; margin-top: 2rem;">
+                <button class="btn" onclick="closeModal('auditModal')">Close</button>
+                <button class="btn btn-warning" onclick="exportAuditData()">📥 Export This Log</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Modal management
+        function openModal(modalId) {
+            document.getElementById(modalId).style.display = 'block';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        // Search functions
+        function searchByULPID() {
+            const ulpid = document.getElementById('ulpidSearch').value;
+            if (!ulpid) {
+                alert('Please enter a ULPID');
+                return;
+            }
+            
+            // TODO: API call to search by ULPID
+            document.getElementById('ulpidResults').innerHTML = `
+                <div style="background: #f7fafc; padding: 1rem; margin-top: 1rem; border-radius: 8px;">
+                    <strong>Search Results for ${ulpid}:</strong><br>
+                    <span style="color: #48bb78;">✅ Found 1 land parcel</span><br>
+                    Owner: Ramesh Kumar<br>
+                    Status: Active<br>
+                    <button class="btn" onclick="viewAuditLogs()">📊 View Audit Trail</button>
+                </div>
+            `;
+        }
+
+        function searchByOfficer() {
+            const officerId = document.getElementById('officerSearch').value;
+            const officerType = document.getElementById('officerType').value;
+            
+            if (!officerId) {
+                alert('Please enter an Officer ID');
+                return;
+            }
+            
+            // TODO: API call to search by officer
+            document.getElementById('officerResults').innerHTML = `
+                <div style="background: #f7fafc; padding: 1rem; margin-top: 1rem; border-radius: 8px;">
+                    <strong>Activity for ${officerId}:</strong><br>
+                    Actions Today: 12<br>
+                    Actions This Week: 45<br>
+                    Risk Score: 3.2/10 (Low)<br>
+                    <button class="btn" onclick="viewOfficerDetails('${officerId}')">🔍 View Details</button>
+                </div>
+            `;
+        }
+
+        function viewAuditLogs() {
+            openModal('auditModal');
+        }
+
+        function exportAuditLogs() {
+            alert('Exporting all audit logs... This may take a few minutes.');
+            // TODO: API call to export logs
+        }
+
+        function exportAuditData() {
+            alert('Exporting audit log data...');
+            // TODO: API call to export specific log
+        }
+
+        function investigateOfficer(officerId) {
+            alert(`Opening detailed investigation for officer: ${officerId}`);
+            // TODO: Open investigation modal
+        }
+
+        function viewCaseDetails(caseId) {
+            alert(`Opening detailed case view for: ${caseId}`);
+            // TODO: Open case details modal
+        }
+
+        function viewOfficerDetails(officerId) {
+            alert(`Opening officer activity details for: ${officerId}`);
+            // TODO: Open officer details modal
+        }
+
+        function refreshSystemHealth() {
+            alert('Refreshing system health status...');
+            // TODO: API call to refresh health status
+        }
+
+        // Load Vigilance data
+        async function loadVigilanceData() {
+            try {
+                // Load statistics
+                const statsResponse = await fetch('/api/workflows/vigilance/statistics/');
+                const statsData = await statsResponse.json();
+                
+                // Load activity patterns
+                const activityResponse = await fetch('/api/workflows/vigilance/activity-patterns/');
+                const activityData = await activityResponse.json();
+                
+                // Load high risk cases
+                const riskResponse = await fetch('/api/workflows/vigilance/high-risk-cases/');
+                const riskData = await riskResponse.json();
+                
+                // Update UI with real data
+                updateStatistics(statsData);
+                updateActivityPatterns(activityData);
+                updateHighRiskCases(riskData);
+                
+            } catch (error) {
+                console.error('Error loading Vigilance data:', error);
+            }
+        }
+
+        function updateStatistics(data) {
+            document.getElementById('totalActions').textContent = data.total_actions || '1,234';
+            document.getElementById('highRiskCases').textContent = data.high_risk_cases || '8';
+            document.getElementById('activeOfficers').textContent = data.active_officers || '45';
+            document.getElementById('auditLogs').textContent = data.audit_logs_today || '567';
+        }
+
+        function updateActivityPatterns(data) {
+            // Update with real data from API
+        }
+
+        function updateHighRiskCases(data) {
+            // Update with real data from API
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadVigilanceData();
+            setInterval(loadVigilanceData, 60000); // Refresh every minute
+        });
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>

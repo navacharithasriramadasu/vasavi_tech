@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - ILRS</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 3rem;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .logo h1 {
+            font-size: 2rem;
+            color: #4a5568;
+            margin-bottom: 0.5rem;
+        }
+
+        .logo p {
+            color: #718096;
+            font-size: 0.9rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #4299e1;
+            box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.1);
+        }
+
+        .btn {
+            width: 100%;
+            background: linear-gradient(135deg, #4299e1, #3182ce);
+            color: white;
+            border: none;
+            padding: 0.75rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            background: linear-gradient(135deg, #3182ce, #2c5282);
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            background: #cbd5e0;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .alert {
+            background: #fed7d7;
+            border: 1px solid #feb2b2;
+            color: #c53030;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .alert-success {
+            background: #c6f6d5;
+            border-color: #9ae6b4;
+            color: #22543d;
+        }
+
+        .alert-info {
+            background: #bee3f8;
+            border-color: #90cdf4;
+            color: #2c5282;
+        }
+
+        .back-link {
+            text-align: center;
+            margin-top: 2rem;
+        }
+
+        .back-link a {
+            color: #4299e1;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .back-link a:hover {
+            text-decoration: underline;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 1rem;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #4299e1;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .demo-users {
+            background: #f7fafc;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 2rem;
+            border-left: 4px solid #4299e1;
+        }
+
+        .demo-users h4 {
+            color: #2d3748;
+            margin-bottom: 1rem;
+        }
+
+        .demo-user {
+            background: white;
+            padding: 0.5rem;
+            margin: 0.5rem 0;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 0.9rem;
+        }
+
+        .demo-user strong {
+            color: #4299e1;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="logo">
+            <span style="font-size: 3rem;">🏛️</span>
+            <h1>ILRS Login</h1>
+            <p>Intelligent Land Registry System</p>
+        </div>
+
+        <div id="alert-container"></div>
+
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="mobile_number">Mobile Number</label>
+                <input type="text" id="mobile_number" name="mobile_number" placeholder="Enter mobile number" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" placeholder="Enter password" required>
+            </div>
+
+            <button type="submit" class="btn" id="loginBtn">
+                Login
+            </button>
+        </form>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Logging in...</p>
+        </div>
+
+        <div class="demo-users">
+            <h4>🔑 Demo Users (for testing)</h4>
+            <div class="demo-user">
+                <strong>Owner (Primary):</strong> 8341590704 / password123
+            </div>
+            <div class="demo-user">
+                <strong>Nominee:</strong> 7093211385 / password123
+            </div>
+            <div class="demo-user">
+                <strong>Admin Testing:</strong> 7330607932 / password123
+            </div>
+            <div class="demo-user">
+                <strong>VRO:</strong> 9876543211 / password123
+            </div>
+            <div class="demo-user">
+                <strong>Tahsildar:</strong> 9876543212 / password123
+            </div>
+            <div class="demo-user">
+                <strong>Vigilance:</strong> 9876543213 / password123
+            </div>
+        </div>
+
+        <div class="back-link">
+            <a href="/">← Back to Home</a>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const mobileNumber = document.getElementById('mobile_number').value;
+            const password = document.getElementById('password').value;
+            const loginBtn = document.getElementById('loginBtn');
+            const loading = document.getElementById('loading');
+            const alertContainer = document.getElementById('alert-container');
+            
+            // Show loading
+            loginBtn.disabled = true;
+            loading.style.display = 'block';
+            
+            try {
+                const response = await fetch('/login/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        mobile_number: mobileNumber,
+                        password: password
+                    })
+                });
+                
+                const data = await response.json();
+                
+                console.log('Login response:', data); // Debug log
+                
+                if (response.ok) {
+                    // Store tokens
+                    if (data.access) {
+                        localStorage.setItem('access_token', data.access);
+                    }
+                    if (data.refresh) {
+                        localStorage.setItem('refresh_token', data.refresh);
+                    }
+                    
+                    // Show success message
+                    showAlert('Login successful! Redirecting...', 'success');
+                    
+                    // Redirect based on user type
+                    setTimeout(() => {
+                        if (data.user_type) {
+                            switch(data.user_type) {
+                                case 'LAND_OWNER':
+                                    window.location.href = '/owner/';
+                                    break;
+                                case 'NOMINEE':
+                                    window.location.href = '/nominee/';
+                                    break;
+                                case 'VRO':
+                                    window.location.href = '/vro/';
+                                    break;
+                                case 'TAHSILDAR':
+                                    window.location.href = '/tahsildar/';
+                                    break;
+                                case 'RDO':
+                                    window.location.href = '/rdo/';
+                                    break;
+                                case 'VIGILANCE':
+                                    window.location.href = '/vigilance/';
+                                    break;
+                                default:
+                                    if (data.is_staff) {
+                                        window.location.href = '/admin-panel/';
+                                    } else {
+                                        window.location.href = '/';
+                                    }
+                            }
+                        } else {
+                            window.location.href = '/';
+                        }
+                    }, 1500);
+                } else {
+                    console.error('Login failed:', data); // Debug log
+                    showAlert(data.error || data.message || 'Login failed. Please try again.', 'error');
+                }
+            } catch (error) {
+                console.error('Network error:', error); // Debug log
+                showAlert('Network error: ' + error.message, 'error');
+            } finally {
+                // Hide loading
+                loginBtn.disabled = false;
+                loading.style.display = 'none';
+            }
+        });
+        
+        function showAlert(message, type) {
+            const alertContainer = document.getElementById('alert-container');
+            const alertClass = type === 'success' ? 'alert-success' : type === 'info' ? 'alert-info' : 'alert';
+            alertContainer.innerHTML = `<div class="alert ${alertClass}">${message}</div>`;
+            
+            // Auto-hide after 5 seconds
+            setTimeout(() => {
+                alertContainer.innerHTML = '';
+            }, 5000);
+        }
+        
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+        
+        // Auto-fill demo users for quick testing
+        document.addEventListener('DOMContentLoaded', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const userType = urlParams.get('demo');
+            
+            if (userType) {
+                const demoUsers = {
+                    'owner': { mobile: '9876543210', password: 'password123' },
+                    'vro': { mobile: '9876543211', password: 'password123' },
+                    'tahsildar': { mobile: '9876543212', password: 'password123' },
+                    'vigilance': { mobile: '9876543213', password: 'password123' },
+                    'admin': { mobile: '9876543214', password: 'password123' }
+                };
+                
+                if (demoUsers[userType]) {
+                    document.getElementById('mobile_number').value = demoUsers[userType].mobile;
+                    document.getElementById('password').value = demoUsers[userType].password;
+                }
+            }
+        });
+    </script>
+</body>
+</html>

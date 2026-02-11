@@ -1,0 +1,157 @@
+version: '3.8'
+
+services:
+  # MySQL Database
+  mysql:
+    image: mysql:8.0
+    container_name: ilrs-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    ports:
+      - "3306:3306"
+    networks:
+      - ilrs-network
+
+  # MongoDB for Audit Logs
+  mongodb:
+    image: mongo:7.0
+    container_name: ilrs-mongodb
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGODB_USER}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGODB_PASSWORD}
+      MONGODB_INITDB_DATABASE: ${MONGODB_DB}
+    volumes:
+      - mongodb_data:/data/db
+    ports:
+      - "27017:27017"
+    networks:
+      - ilrs-network
+
+  # Redis Cache
+  redis:
+    image: redis:7.2-alpine
+    container_name: ilrs-redis
+    restart: unless-stopped
+    environment:
+      REDIS_URL: redis://ilrs-redis:6379
+    volumes:
+      - redis_data:/data
+    ports:
+      - "6379:6379"
+    networks:
+      - ilrs-network
+
+  # Celery Worker
+  celery:
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+    container_name: ilrs-celery
+    restart: unless-stopped
+    environment:
+      CELERY_BROKER_URL: redis://ilrs-redis:6379/0
+      CELERY_RESULT_BACKEND: redis://ilrs-redis:6379/0
+      DJANGO_SETTINGS_MODULE: ilrs.settings
+    volumes:
+      - .:/app
+    networks:
+      - ilrs-network
+    depends_on:
+      - mysql
+      - mongodb
+      - redis
+
+  # Django Application
+  web:
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+    container_name: ilrs-web
+    restart: unless-stopped
+    environment:
+      DJANGO_SETTINGS_MODULE: ilrs.settings
+      DB_HOST: mysql
+      DB_NAME: ${DB_NAME}
+      DB_USER: # Will be set by entrypoint
+      DB_PASSWORD: # Will be set by entrypoint
+      REDIS_URL: redis://ilrs-redis:6379/0
+      CELERY_BROKER_URL: redis://ilrs-redis:6379/0
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+      - static_volume:/app/staticfiles
+    networks:
+      - ilrs-network
+    depends_on:
+      - mysql
+      - mongodb
+      - redis
+      - celery
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 5s
+      start_period: 5s
+
+  # Nginx Reverse Proxy
+  nginx:
+    image: nginx:alpine
+    container_name: ilrs-nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d
+      - ./staticfiles:/usr/share/nginx/html
+    networks:
+      - ilrs-network
+    depends_on:
+      - web
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:80/health/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 5s
+    depends_on:
+      - web
+
+volumes:
+  mysql_data:
+    driver: local
+  mongodb_data:
+    driver: local
+  redis_data:
+    driver: local
+  staticfiles:
+    driver: local
+
+networks:
+  ilrs-network:
+    driver: bridge
+    ipam:
+      config:
+        subnet: 172.20.0.0/16
+        gateway: 172.20.0.1
+        ip_range: 172.20.0.2 - 172.20.255.254
+        ip_range: 172.20.0.2 - 172.20.255.254
+
+# Healthcheck
+healthcheck:
+  test: ["CMD", "curl", "-f", "http://localhost:8000/health/"]
+  interval: 30s
+  timeout: 10s
+  retries: 3
+  start_period: 5s
+  start_period: 5s
+  restart: unless-stopped

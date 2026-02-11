@@ -1,0 +1,585 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Search Land Records - Intelligent Land Registry System{% endblock %}
+
+{% block breadcrumb_items %}
+<li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+<li class="breadcrumb-item active">Search Land Records</li>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Search Header -->
+    <div class="search-header">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="page-title">Search Land Records</h1>
+                <p class="page-subtitle">भूमि रिकॉर्ड खोजें</p>
+            </div>
+            <div class="col-md-4 text-end">
+                <button class="btn btn-outline-primary" onclick="toggleAdvancedSearch()">
+                    <i class="fas fa-filter"></i> Advanced Search
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Search -->
+    <section class="quick-search-section">
+        <div class="row">
+            <div class="col-12">
+                <div class="search-tabs">
+                    <ul class="nav nav-tabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="ulpid-tab" data-bs-toggle="tab" data-bs-target="#ulpid" type="button" role="tab">
+                                <i class="fas fa-hashtag"></i> ULPID
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="survey-tab" data-bs-toggle="tab" data-bs-target="#survey" type="button" role="tab">
+                                <i class="fas fa-map"></i> Survey Number
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="owner-tab" data-bs-toggle="tab" data-bs-target="#owner" type="button" role="tab">
+                                <i class="fas fa-user"></i> Owner Name
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="location-tab" data-bs-toggle="tab" data-bs-target="#location" type="button" role="tab">
+                                <i class="fas fa-map-marker-alt"></i> Location
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tab-content">
+            <!-- ULPID Search -->
+            <div class="tab-pane fade show active" id="ulpid" role="tabpanel">
+                <form method="GET" action="{% url 'search_land' %}" class="search-form">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="input-group input-group-lg">
+                                <span class="input-group-text">ULPID</span>
+                                <input type="text" class="form-control" name="ulpid" placeholder="Enter ULPID (e.g., AP-VIZ-001-01-123-456-ABC12345)" value="{{ request.GET.ulpid|default:'' }}">
+                                <button class="btn btn-primary" type="submit">
+                                    <i class="fas fa-search"></i> Search
+                                </button>
+                            </div>
+                            <small class="form-text text-muted">Format: State-District-RevenueDivision-Taluk-Village-SurveyNumber-ULPID</small>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="ulpid-help">
+                                <h6>ULPID Format Help</h6>
+                                <p><strong>AP-VIZ-001-01-123-456-ABC12345</strong></p>
+                                <ul class="help-list">
+                                    <li>AP: Andhra Pradesh</li>
+                                    <li>VIZ: Visakhapatnam</li>
+                                    <li>001: Revenue Division</li>
+                                    <li>01: Taluk</li>
+                                    <li>123: Village</li>
+                                    <li>456: Survey Number</li>
+                                    <li>ABC12345: Unique ID</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- Survey Number Search -->
+            <div class="tab-pane fade" id="survey" role="tabpanel">
+                <form method="GET" action="{% url 'search_land' %}" class="search-form">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label for="survey_number" class="form-label">Survey Number</label>
+                            <input type="text" class="form-control form-control-lg" id="survey_number" name="survey_number" placeholder="Enter survey number" value="{{ request.GET.survey_number|default:'' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="village" class="form-label">Village</label>
+                            <select class="form-select form-select-lg" id="village" name="village">
+                                <option value="">Select Village</option>
+                                <!-- Villages will be populated dynamically -->
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <label for="taluk" class="form-label">Taluk</label>
+                            <select class="form-select form-select-lg" id="taluk" name="taluk">
+                                <option value="">Select Taluk</option>
+                                <!-- Taluks will be populated dynamically -->
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="district" class="form-label">District</label>
+                            <select class="form-select form-select-lg" id="district" name="district">
+                                <option value="">Select District</option>
+                                <!-- Districts will be populated dynamically -->
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <button class="btn btn-primary btn-lg" type="submit">
+                                <i class="fas fa-search"></i> Search
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- Owner Name Search -->
+            <div class="tab-pane fade" id="owner" role="tabpanel">
+                <form method="GET" action="{% url 'search_land' %}" class="search-form">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <label for="owner_name" class="form-label">Owner Name</label>
+                            <input type="text" class="form-control form-control-lg" id="owner_name" name="owner_name" placeholder="Enter owner name" value="{{ request.GET.owner_name|default:'' }}">
+                            <small class="form-text text-muted">Enter owner's name as per land records</small>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="owner_relation" class="form-label">Relation Type</label>
+                            <select class="form-select form-select-lg" id="owner_relation" name="owner_relation">
+                                <option value="">All</option>
+                                <option value="owner">Owner</option>
+                                <option value="joint_owner">Joint Owner</option>
+                                <option value="nominee">Nominee</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <label for="owner_aadhaar" class="form-label">Aadhaar Number (Optional)</label>
+                            <input type="text" class="form-control form-control-lg" id="owner_aadhaar" name="owner_aadhaar" placeholder="Enter Aadhaar number" value="{{ request.GET.owner_aadhaar|default:'' }}">
+                            <small class="form-text text-muted">Last 4 digits are sufficient</small>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="owner_mobile" class="form-label">Mobile Number (Optional)</label>
+                            <input type="text" class="form-control form-control-lg" id="owner_mobile" name="owner_mobile" placeholder="Enter mobile number" value="{{ request.GET.owner_mobile|default:'' }}">
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <button class="btn btn-primary btn-lg" type="submit">
+                                <i class="fas fa-search"></i> Search
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- Location Search -->
+            <div class="tab-pane fade" id="location" role="tabpanel">
+                <form method="GET" action="{% url 'search_land' %}" class="search-form">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label for="state" class="form-label">State</label>
+                            <select class="form-select form-select-lg" id="state" name="state" onchange="loadDistricts(this.value)">
+                                <option value="">Select State</option>
+                                <option value="AP">Andhra Pradesh</option>
+                                <option value="AR">Arunachal Pradesh</option>
+                                <option value="AS">Assam</option>
+                                <option value="BR">Bihar</option>
+                                <option value="CG">Chhattisgarh</option>
+                                <option value="GA">Goa</option>
+                                <option value="GJ">Gujarat</option>
+                                <option value="HR">Haryana</option>
+                                <option value="HP">Himachal Pradesh</option>
+                                <option value="JH">Jharkhand</option>
+                                <option value="KA">Karnataka</option>
+                                <option value="KL">Kerala</option>
+                                <option value="MP">Madhya Pradesh</option>
+                                <option value="MH">Maharashtra</option>
+                                <option value="MN">Manipur</option>
+                                <option value="ML">Meghalaya</option>
+                                <option value="MZ">Mizoram</option>
+                                <option value="NL">Nagaland</option>
+                                <option value="OD">Odisha</option>
+                                <option value="PB">Punjab</option>
+                                <option value="RJ">Rajasthan</option>
+                                <option value="SK">Sikkim</option>
+                                <option value="TN">Tamil Nadu</option>
+                                <option value="TR">Tripura</option>
+                                <option value="UP">Uttar Pradesh</option>
+                                <option value="UK">Uttarakhand</option>
+                                <option value="WB">West Bengal</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="district" class="form-label">District</label>
+                            <select class="form-select form-select-lg" id="district" name="district">
+                                <option value="">Select District</option>
+                                <!-- Districts will be populated based on state -->
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <label for="taluk" class="form-label">Taluk</label>
+                            <select class="form-select form-select-lg" id="taluk" name="taluk">
+                                <option value="">Select Taluk</option>
+                                <!-- Taluks will be populated based on district -->
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="village" class="form-label">Village</label>
+                            <select class="form-select form-select-lg" id="village" name="village">
+                                <option value="">Select Village</option>
+                                <!-- Villages will be populated based on taluk -->
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <button class="btn btn-primary btn-lg" type="submit">
+                                <i class="fas fa-search"></i> Search
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Advanced Search (Hidden by default) -->
+    <section class="advanced-search-section" id="advancedSearch" style="display: none;">
+        <div class="row">
+            <div class="col-12">
+                <h3>Advanced Search Options</h3>
+            </div>
+        </div>
+        <form method="GET" action="{% url 'search_land' %}" class="advanced-search-form">
+            <div class="row">
+                <div class="col-md-3">
+                    <label for="area_min" class="form-label">Area (sqm) - Min</label>
+                    <input type="number" class="form-control" id="area_min" name="area_min" placeholder="Min area" value="{{ request.GET.area_min|default:'' }}">
+                </div>
+                <div class="col-md-3">
+                    <label for="area_max" class="form-label">Area (sqm) - Max</label>
+                    <input type="number" class="form-control" id="area_max" name="area_max" placeholder="Max area" value="{{ request.GET.area_max|default:'' }}">
+                </div>
+                <div class="col-md-3">
+                    <label for="property_type" class="form-label">Property Type</label>
+                    <select class="form-select" id="property_type" name="property_type">
+                        <option value="">All Types</option>
+                        <option value="agricultural">Agricultural</option>
+                        <option value="residential">Residential</option>
+                        <option value="commercial">Commercial</option>
+                        <option value="industrial">Industrial</option>
+                        <option value="mixed">Mixed Use</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="ownership_type" class="form-label">Ownership Type</label>
+                    <select class="form-select" id="ownership_type" name="ownership_type">
+                        <option value="">All Types</option>
+                        <option value="individual">Individual</option>
+                        <option value="joint">Joint</option>
+                        <option value="society">Society</option>
+                        <option value="company">Company</option>
+                        <option value="trust">Trust</option>
+                    </select>
+                </div>
+            </div>
+            <div class="row mt-3">
+                <div class="col-md-4">
+                    <label for="encumbrance_status" class="form-label">Encumbrance Status</label>
+                    <select class="form-select" id="encumbrance_status" name="encumbrance_status">
+                        <option value="">All</option>
+                        <option value="clear">Clear</option>
+                        <option value="mortgaged">Mortgaged</option>
+                        <option value="disputed">Disputed</option>
+                        <option value="court_case">Court Case</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label for="mutation_status" class="form-label">Mutation Status</label>
+                    <select class="form-select" id="mutation_status" name="mutation_status">
+                        <option value="">All</option>
+                        <option value="completed">Completed</option>
+                        <option value="pending">Pending</option>
+                        <option value="rejected">Rejected</option>
+                        <option value="in_progress">In Progress</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label for="date_from" class="form-label">Registration Date From</label>
+                    <input type="date" class="form-control" id="date_from" name="date_from" value="{{ request.GET.date_from|default:'' }}">
+                </div>
+            </div>
+            <div class="row mt-3">
+                <div class="col-md-4">
+                    <label for="date_to" class="form-label">Registration Date To</label>
+                    <input type="date" class="form-control" id="date_to" name="date_to" value="{{ request.GET.date_to|default:'' }}">
+                </div>
+                <div class="col-md-4">
+                    <label for="sort_by" class="form-label">Sort By</label>
+                    <select class="form-select" id="sort_by" name="sort_by">
+                        <option value="relevance">Relevance</option>
+                        <option value="area_desc">Area (High to Low)</option>
+                        <option value="area_asc">Area (Low to High)</option>
+                        <option value="date_desc">Date (Newest First)</option>
+                        <option value="date_asc">Date (Oldest First)</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">&nbsp;</label>
+                    <div class="btn-group w-100">
+                        <button class="btn btn-primary" type="submit">
+                            <i class="fas fa-search"></i> Search
+                        </button>
+                        <button class="btn btn-outline-secondary" type="reset">
+                            <i class="fas fa-redo"></i> Reset
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </section>
+
+    <!-- Search Results -->
+    {% if search_results %}
+    <section class="search-results-section">
+        <div class="row">
+            <div class="col-12">
+                <div class="results-header">
+                    <h3>Search Results</h3>
+                    <p class="results-count">Found {{ search_results|length }} land records</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row">
+            {% for land in search_results %}
+            <div class="col-lg-6 mb-4">
+                <div class="land-record-card">
+                    <div class="card-header">
+                        <div class="land-id">
+                            <strong>ULPID:</strong> {{ land.ulpid }}
+                        </div>
+                        <div class="land-status">
+                            <span class="badge {% if land.is_active %}bg-success{% else %}bg-warning{% endif %}">
+                                {% if land.is_active %}Active{% else %}Inactive{% endif %}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="land-details">
+                            <div class="detail-row">
+                                <span class="detail-label">Survey Number:</span>
+                                <span class="detail-value">{{ land.survey_number }}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Area:</span>
+                                <span class="detail-value">{{ land.area }} sqm</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Location:</span>
+                                <span class="detail-value">{{ land.village }}, {{ land.taluk }}, {{ land.district }}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Current Owner:</span>
+                                <span class="detail-value">{{ land.current_owner.get_full_name }}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Ownership Type:</span>
+                                <span class="detail-value">{{ land.ownership_type }}</span>
+                            </div>
+                        </div>
+                        <div class="land-actions">
+                            <a href="{% url 'land_detail' land.ulpid %}" class="btn btn-primary btn-sm">
+                                <i class="fas fa-eye"></i> View Details
+                            </a>
+                            <a href="{% url 'get_certificate' land.ulpid %}" class="btn btn-outline-primary btn-sm">
+                                <i class="fas fa-download"></i> Certificate
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- No Results -->
+    {% if not search_results and request.GET %}
+    <section class="no-results-section">
+        <div class="row">
+            <div class="col-12">
+                <div class="no-results-card">
+                    <div class="no-results-icon">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <h3>No Land Records Found</h3>
+                    <p>We couldn't find any land records matching your search criteria.</p>
+                    <div class="no-results-actions">
+                        <button class="btn btn-primary" onclick="clearSearch()">
+                            <i class="fas fa-redo"></i> Clear Search
+                        </button>
+                        <a href="{% url 'help' %}" class="btn btn-outline-primary">
+                            <i class="fas fa-question-circle"></i> Get Help
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Toggle advanced search
+function toggleAdvancedSearch() {
+    const advancedSearch = document.getElementById('advancedSearch');
+    if (advancedSearch.style.display === 'none') {
+        advancedSearch.style.display = 'block';
+        advancedSearch.scrollIntoView({ behavior: 'smooth' });
+    } else {
+        advancedSearch.style.display = 'none';
+    }
+}
+
+// Load districts based on state
+function loadDistricts(state) {
+    const districtSelect = document.getElementById('district');
+    districtSelect.innerHTML = '<option value="">Select District</option>';
+    
+    // Mock district data - in production, this would come from API
+    const districts = {
+        'AP': ['Visakhapatnam', 'Vijayawada', 'Guntur', 'Nellore', 'Kurnool'],
+        'KA': ['Bangalore', 'Mysore', 'Hubli', 'Mangalore', 'Belgaum'],
+        'TN': ['Chennai', 'Coimbatore', 'Madurai', 'Tiruchirappalli', 'Salem'],
+        // Add more states and districts
+    };
+    
+    if (districts[state]) {
+        districts[state].forEach(district => {
+            const option = document.createElement('option');
+            option.value = district;
+            option.textContent = district;
+            districtSelect.appendChild(option);
+        });
+    }
+}
+
+// Load taluks based on district
+function loadTaluks(district) {
+    const talukSelect = document.getElementById('taluk');
+    talukSelect.innerHTML = '<option value="">Select Taluk</option>';
+    
+    // Mock taluk data - in production, this would come from API
+    const taluks = {
+        'Visakhapatnam': ['Visakhapatnam', 'Anakapalle', 'Bheemunipatnam', 'Narsipatnam'],
+        'Bangalore': ['Bangalore North', 'Bangalore South', 'Bangalore East', 'Bangalore West'],
+        // Add more districts and taluks
+    };
+    
+    if (taluks[district]) {
+        taluks[district].forEach(taluk => {
+            const option = document.createElement('option');
+            option.value = taluk;
+            option.textContent = taluk;
+            talukSelect.appendChild(option);
+        });
+    }
+}
+
+// Load villages based on taluk
+function loadVillages(taluk) {
+    const villageSelect = document.getElementById('village');
+    villageSelect.innerHTML = '<option value="">Select Village</option>';
+    
+    // Mock village data - in production, this would come from API
+    const villages = {
+        'Visakhapatnam': ['MVP Colony', 'Seethammadhara', 'Gajuwaka', 'Bheemili'],
+        'Bangalore North': ['Yelahanka', 'HBR Layout', 'Kalyan Nagar', 'RT Nagar'],
+        // Add more taluks and villages
+    };
+    
+    if (villages[taluk]) {
+        villages[taluk].forEach(village => {
+            const option = document.createElement('option');
+            option.value = village;
+            option.textContent = village;
+            villageSelect.appendChild(option);
+        });
+    }
+}
+
+// Clear search
+function clearSearch() {
+    window.location.href = '{% url "search_land" %}';
+}
+
+// Auto-populate dependent dropdowns
+document.getElementById('district')?.addEventListener('change', function() {
+    loadTaluks(this.value);
+});
+
+document.getElementById('taluk')?.addEventListener('change', function() {
+    loadVillages(this.value);
+});
+
+// ULPID validation
+document.getElementById('ulpid')?.addEventListener('input', function() {
+    const ulpid = this.value;
+    const ulpidPattern = /^[A-Z]{2}-[A-Z]{3}-\d{3}-\d{2}-\d{3}-\d{3}-[A-Z0-9]{8}$/;
+    
+    if (!ulpidPattern.test(ulpid)) {
+        this.classList.add('is-invalid');
+    } else {
+        this.classList.remove('is-invalid');
+    }
+});
+
+// Mobile number validation
+document.getElementById('owner_mobile')?.addEventListener('input', function() {
+    const mobile = this.value;
+    const mobilePattern = /^[6-9]\d{9}$/;
+    
+    if (!mobilePattern.test(mobile)) {
+        this.classList.add('is-invalid');
+    } else {
+        this.classList.remove('is-invalid');
+    }
+});
+
+// Aadhaar validation
+document.getElementById('owner_aadhaar')?.addEventListener('input', function() {
+    const aadhaar = this.value;
+    const aadhaarPattern = /^\d{12}$/;
+    
+    if (!aadhaarPattern.test(aadhaar)) {
+        this.classList.add('is-invalid');
+    } else {
+        this.classList.remove('is-invalid');
+    }
+});
+
+// Search suggestions
+function showSearchSuggestions(query) {
+    // Implement search suggestions
+    console.log('Search suggestions for:', query);
+}
+
+// Debounce search input
+let searchTimeout;
+document.getElementById('owner_name')?.addEventListener('input', function() {
+    clearTimeout(searchTimeout);
+    const query = this.value;
+    
+    if (query.length > 2) {
+        searchTimeout = setTimeout(() => {
+            showSearchSuggestions(query);
+        }, 300);
+    }
+});
+</script>
+{% endblock %}

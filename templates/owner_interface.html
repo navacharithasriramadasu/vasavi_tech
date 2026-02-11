@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Owner Dashboard - ILRS</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo h1 {
+            font-size: 1.5rem;
+            color: #4a5568;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: #f7fafc;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .card-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #4299e1, #3182ce);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            margin: 0.25rem;
+        }
+
+        .btn:hover {
+            background: linear-gradient(135deg, #3182ce, #2c5282);
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #48bb78, #38a169);
+        }
+
+        .btn-success:hover {
+            background: linear-gradient(135deg, #38a169, #2f855a);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #f56565, #e53e3e);
+        }
+
+        .btn-danger:hover {
+            background: linear-gradient(135deg, #e53e3e, #c53030);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #ed8936, #dd6b20);
+        }
+
+        .btn-warning:hover {
+            background: linear-gradient(135deg, #dd6b20, #c05621);
+        }
+
+        .land-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .land-item {
+            background: #f7fafc;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 8px;
+            border-left: 4px solid #4299e1;
+        }
+
+        .land-item.blocked {
+            border-left-color: #f56565;
+        }
+
+        .land-item.pending {
+            border-left-color: #ed8936;
+        }
+
+        .land-item.disputed {
+            border-left-color: #9f7aea;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
+        }
+
+        .status-active {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .status-blocked {
+            background: #fed7d7;
+            color: #c53030;
+        }
+
+        .status-pending {
+            background: #fefcbf;
+            color: #744210;
+        }
+
+        .status-disputed {
+            background: #e9d8fd;
+            color: #553c9a;
+        }
+
+        .consent-item {
+            background: #f7fafc;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 8px;
+            border-left: 4px solid #ed8936;
+        }
+
+        .consent-item.urgent {
+            border-left-color: #f56565;
+            background: #fff5f5;
+        }
+
+        .alert {
+            background: #fed7d7;
+            border: 1px solid #feb2b2;
+            color: #c53030;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .alert-info {
+            background: #bee3f8;
+            border-color: #90cdf4;
+            color: #2c5282;
+        }
+
+        .alert-success {
+            background: #c6f6d5;
+            border-color: #9ae6b4;
+            color: #22543d;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 10% auto;
+            padding: 2rem;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 500px;
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: black;
+        }
+
+        .consent-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 1rem;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <span style="font-size: 2rem;">🏛️</span>
+                <h1>ILRS Owner Dashboard</h1>
+            </div>
+            <div class="user-info">
+                <span>👤 {{ user.get_full_name|default:"Land Owner" }}</span>
+                <span>📱 {{ user.mobile_number|default:"Not Verified" }}</span>
+                <a href="/logout/" class="btn">Logout</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Alert Section -->
+        <div class="alert alert-info">
+            <strong>🔒 Owner Control:</strong> You have complete control over your land records. 
+            No changes can be made without your explicit consent via SMS/IVR/USSD or web.
+        </div>
+
+        <!-- Dashboard Grid -->
+        <div class="dashboard-grid">
+            <!-- My Land Parcels -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background: linear-gradient(135deg, #48bb78, #38a169);">
+                        🏞️
+                    </div>
+                    <div>
+                        <div class="card-title">My Land Parcels</div>
+                        <div style="color: #718096; font-size: 0.9rem;">View your land records by ULPID</div>
+                    </div>
+                </div>
+                <div class="land-list" id="land-parcels">
+                    <div class="land-item">
+                        <strong>ULPID: TS-2023-001-001-001</strong>
+                        <span class="status-badge status-active">Active</span>
+                        <p style="margin: 0.5rem 0; color: #718096;">2.5 Acres | Village: Ramapuram</p>
+                        <button class="btn" onclick="viewLandDetails('TS-2023-001-001-001')">View Details</button>
+                    </div>
+                    <div class="land-item pending">
+                        <strong>ULPID: TS-2023-001-001-002</strong>
+                        <span class="status-badge status-pending">Mutation Pending</span>
+                        <p style="margin: 0.5rem 0; color: #718096;">1.8 Acres | Village: Ramapuram</p>
+                        <button class="btn btn-warning" onclick="viewLandDetails('TS-2023-001-001-002')">View Details</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pending Consents -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background: linear-gradient(135deg, #ed8936, #dd6b20);">
+                        ✋
+                    </div>
+                    <div>
+                        <div class="card-title">Pending Consents</div>
+                        <div style="color: #718096; font-size: 0.9rem;">Approve/Reject requests</div>
+                    </div>
+                </div>
+                <div id="pending-consents">
+                    <div class="consent-item urgent">
+                        <strong>🚨 URGENT: Mutation Request</strong>
+                        <p style="margin: 0.5rem 0; color: #718096;">
+                            Land: TS-2023-001-001-002<br>
+                            Requested by: VRO-Ramesh (ID-212)<br>
+                            Type: Sale Transfer
+                        </p>
+                        <div class="consent-buttons">
+                            <button class="btn btn-success" onclick="approveConsent('mutation-123')">✅ Approve</button>
+                            <button class="btn btn-danger" onclick="rejectConsent('mutation-123')">❌ Reject</button>
+                        </div>
+                    </div>
+                    <div class="consent-item">
+                        <strong>Record Blocking Proposal</strong>
+                        <p style="margin: 0.5rem 0; color: #718096;">
+                            Land: TS-2023-001-001-001<br>
+                            Reason: Court Order<br>
+                            Duration: 6 months
+                        </p>
+                        <div class="consent-buttons">
+                            <button class="btn btn-success" onclick="approveConsent('blocking-456')">✅ Approve</button>
+                            <button class="btn btn-danger" onclick="rejectConsent('blocking-456')">❌ Reject</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mutation History -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background: linear-gradient(135deg, #4299e1, #3182ce);">
+                        🔄
+                    </div>
+                    <div>
+                        <div class="card-title">Mutation History</div>
+                        <div style="color: #718096; font-size: 0.9rem;">Read-only transaction history</div>
+                    </div>
+                </div>
+                <div id="mutation-history">
+                    <div style="background: #f7fafc; padding: 1rem; margin-bottom: 1rem; border-radius: 8px;">
+                        <strong>2024-01-15</strong> - Sale Transfer<br>
+                        <span style="color: #718096;">From: Ramesh Kumar → To: Suresh Reddy</span><br>
+                        <span style="color: #48bb78;">✅ Approved by Owner & Nominee</span>
+                    </div>
+                    <div style="background: #f7fafc; padding: 1rem; margin-bottom: 1rem; border-radius: 8px;">
+                        <strong>2023-08-20</strong> - Inheritance<br>
+                        <span style="color: #718096;">From: Late Venkatesh → To: Ramesh Kumar</span><br>
+                        <span style="color: #48bb78;">✅ Approved by Owner & Nominee</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Blocking History -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background: linear-gradient(135deg, #f56565, #e53e3e);">
+                        🚫
+                    </div>
+                    <div>
+                        <div class="card-title">Blocking History</div>
+                        <div style="color: #718096; font-size: 0.9rem;">Read-only blocking records</div>
+                    </div>
+                </div>
+                <div id="blocking-history">
+                    <div style="background: #f7fafc; padding: 1rem; margin-bottom: 1rem; border-radius: 8px;">
+                        <strong>2023-12-01</strong> - Court Order Blocking<br>
+                        <span style="color: #718096;">Duration: 3 months (Dec 1 - Mar 1)</span><br>
+                        <span style="color: #48bb78;">✅ Approved by Owner</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Audit Summary -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background: linear-gradient(135deg, #9f7aea, #805ad5);">
+                        📊
+                    </div>
+                    <div>
+                        <div class="card-title">Audit Summary</div>
+                        <div style="color: #718096; font-size: 0.9rem;">Your land activity log</div>
+                    </div>
+                </div>
+                <div id="audit-summary">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div style="text-align: center; padding: 1rem; background: #f7fafc; border-radius: 8px;">
+                            <div style="font-size: 1.5rem; font-weight: bold; color: #4299e1;">12</div>
+                            <div style="color: #718096;">Total Actions</div>
+                        </div>
+                        <div style="text-align: center; padding: 1rem; background: #f7fafc; border-radius: 8px;">
+                            <div style="font-size: 1.5rem; font-weight: bold; color: #48bb78;">8</div>
+                            <div style="color: #718096;">Approved</div>
+                        </div>
+                        <div style="text-align: center; padding: 1rem; background: #f7fafc; border-radius: 8px;">
+                            <div style="font-size: 1.5rem; font-weight: bold; color: #f56565;">2</div>
+                            <div style="color: #718096;">Rejected</div>
+                        </div>
+                        <div style="text-align: center; padding: 1rem; background: #f7fafc; border-radius: 8px;">
+                            <div style="font-size: 1.5rem; font-weight: bold; color: #ed8936;">2</div>
+                            <div style="color: #718096;">Pending</div>
+                        </div>
+                    </div>
+                    <button class="btn" onclick="viewFullAudit()" style="width: 100%; margin-top: 1rem;">View Full Audit Log</button>
+                </div>
+            </div>
+
+            <!-- Feature Phone Access -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background: linear-gradient(135deg, #38b2ac, #319795);">
+                        📱
+                    </div>
+                    <div>
+                        <div class="card-title">Feature Phone Access</div>
+                        <div style="color: #718096; font-size: 0.9rem;">SMS/IVR/USSD options</div>
+                    </div>
+                </div>
+                <div id="feature-phone-access">
+                    <div class="alert alert-success">
+                        <strong>📱 SMS Commands:</strong><br>
+                        Reply to ILRS SMS with:<br>
+                        • "APPROVE" to approve requests<br>
+                        • "REJECT" to reject requests<br>
+                        • "STATUS" to check status
+                    </div>
+                    <div class="alert alert-info">
+                        <strong>📞 IVR Access:</strong><br>
+                        Call 1800-ILRS-HELP<br>
+                        Follow voice prompts for consent
+                    </div>
+                    <div class="alert alert-info">
+                        <strong>📱 USSD Code:</strong><br>
+                        Dial *123# for ILRS menu<br>
+                        Navigate to consent options
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Consent Modal -->
+    <div id="consentModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h2 id="modalTitle">Consent Confirmation</h2>
+            <p id="modalMessage">Are you sure you want to proceed?</p>
+            <div class="consent-buttons">
+                <button class="btn btn-success" id="confirmBtn">Confirm</button>
+                <button class="btn btn-danger" onclick="closeModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentConsentId = null;
+        let currentConsentAction = null;
+
+        // Load owner data
+        async function loadOwnerData() {
+            try {
+                // Load land parcels
+                const landResponse = await fetch('/api/workflows/owner/lands/');
+                const landData = await landResponse.json();
+                
+                // Load pending consents
+                const consentResponse = await fetch('/api/workflows/consent/pending/');
+                const consentData = await consentResponse.json();
+                
+                // Update UI with real data
+                updateLandParcels(landData);
+                updatePendingConsents(consentData);
+                
+            } catch (error) {
+                console.error('Error loading owner data:', error);
+            }
+        }
+
+        function updateLandParcels(data) {
+            const container = document.getElementById('land-parcels');
+            // Update with real data from API
+        }
+
+        function updatePendingConsents(data) {
+            const container = document.getElementById('pending-consents');
+            // Update with real data from API
+        }
+
+        function viewLandDetails(ulpid) {
+            alert(`Viewing details for land parcel: ${ulpid}`);
+            // TODO: Open land details modal
+        }
+
+        function approveConsent(consentId) {
+            currentConsentId = consentId;
+            currentConsentAction = 'approve';
+            document.getElementById('modalTitle').textContent = 'Approve Request';
+            document.getElementById('modalMessage').textContent = 'Are you sure you want to approve this request? This action cannot be undone.';
+            document.getElementById('confirmBtn').textContent = 'Approve';
+            document.getElementById('confirmBtn').className = 'btn btn-success';
+            document.getElementById('consentModal').style.display = 'block';
+        }
+
+        function rejectConsent(consentId) {
+            currentConsentId = consentId;
+            currentConsentAction = 'reject';
+            document.getElementById('modalTitle').textContent = 'Reject Request';
+            document.getElementById('modalMessage').textContent = 'Are you sure you want to reject this request? This action cannot be undone.';
+            document.getElementById('confirmBtn').textContent = 'Reject';
+            document.getElementById('confirmBtn').className = 'btn btn-danger';
+            document.getElementById('consentModal').style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('consentModal').style.display = 'none';
+            currentConsentId = null;
+            currentConsentAction = null;
+        }
+
+        document.getElementById('confirmBtn').onclick = async function() {
+            if (currentConsentId && currentConsentAction) {
+                try {
+                    const response = await fetch(`/api/workflows/consent/${currentConsentId}/`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': getCookie('csrftoken')
+                        },
+                        body: JSON.stringify({
+                            action: currentConsentAction,
+                            consent_method: 'WEB'
+                        })
+                    });
+                    
+                    if (response.ok) {
+                        alert(`Request ${currentConsentAction}ed successfully!`);
+                        closeModal();
+                        loadOwnerData(); // Refresh data
+                    } else {
+                        alert('Error processing consent. Please try again.');
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    alert('Error processing consent. Please try again.');
+                }
+            }
+        };
+
+        function viewFullAudit() {
+            alert('Opening full audit log for your land records...');
+            // TODO: Open audit log view
+        }
+
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadOwnerData();
+            setInterval(loadOwnerData, 30000); // Refresh every 30 seconds
+        });
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('consentModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+    </script>
+</body>
+</html>

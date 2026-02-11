@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RDO Dashboard - ILRS</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo h1 {
+            font-size: 1.5rem;
+            color: #4a5568;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: #f7fafc;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .card-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #4299e1, #3182ce);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            margin: 0.25rem;
+        }
+
+        .btn:hover {
+            background: linear-gradient(135deg, #3182ce, #2c5282);
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #48bb78, #38a169);
+        }
+
+        .btn-success:hover {
+            background: linear-gradient(135deg, #38a169, #2f855a);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #f56565, #e53e3e);
+        }
+
+        .btn-danger:hover {
+            background: linear-gradient(135deg, #e53e3e, #c53030);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #ed8936, #dd6b20);
+        }
+
+        .btn-warning:hover {
+            background: linear-gradient(135deg, #dd6b20, #c05621);
+        }
+
+        .dispute-item {
+            background: #f7fafc;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 8px;
+            border-left: 4px solid #ed8936;
+        }
+
+        .dispute-item.high-priority {
+            border-left-color: #f56565;
+            background: #fff5f5;
+        }
+
+        .dispute-item.resolved {
+            border-left-color: #48bb78;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
+        }
+
+        .status-pending {
+            background: #fefcbf;
+            color: #744210;
+        }
+
+        .status-resolved {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .status-escalated {
+            background: #fed7d7;
+            color: #c53030;
+        }
+
+        .alert {
+            background: #fed7d7;
+            border: 1px solid #feb2b2;
+            color: #c53030;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .alert-info {
+            background: #bee3f8;
+            border-color: #90cdf4;
+            color: #2c5282;
+        }
+
+        .alert-warning {
+            background: #fefcbf;
+            border-color: #f6e05e;
+            color: #744210;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 2rem;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 700px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: black;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-group select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 1rem;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <span style="font-size: 2rem;">🏛️</span>
+                <h1>RDO Dashboard - ILRS</h1>
+            </div>
+            <div class="user-info">
+                <span>👤 {{ user.get_full_name|default:"RDO Officer" }}</span>
+                <span>🆔 {{ user.employee_id|default:"ID-XXX" }}</span>
+                <span>📍 {{ user.jurisdiction_code|default:"Revenue Division" }}</span>
+                <a href="/logout/" class="btn">Logout</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Alert Section -->
+        <div class="alert alert-info">
+            <strong>⚖️ RDO Authority:</strong> You can view contested blocking cases, resolve disputes, 
+            access full workflow history, and view immutable audit logs within your jurisdiction.
+        </div>
+
+        <!-- Dashboard Grid -->
+        <div class="dashboard-grid">
+            <!-- Contested Blocking Cases -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background: linear-gradient(135deg, #f56565, #e53e3e);">
+                        ⚖️
+                    </div>
+                    <div>
+                        <div class="card-title">Contested Blocking Cases</div>
+                        <div style="color: #718096; font-size: 0.9rem;">Dispute resolution</div>
+                    </div>
+                </div>
+                <div id="contested-cases">
+                    <div class="dispute-item high-priority">
+                        <strong>🚨 URGENT: Blocking-789</strong>
+                        <span class="status-badge status-escalated">Escalated</span>
+                        <p style="margin: 0.5rem 0; color: #718096;">
+                            Land: TS-2023-001-001-005<br>
+                            Owner: Ramesh Kumar (Contesting)<br>
+                            Blocking Officer: VRO-Suresh (ID-213)<br>
+                            Reason: Disputed ownership claim<br>
+                            Escalated: 2 hours ago
+                        </p>
+                        <button class="btn btn-warning" onclick="resolveDispute('blocking-789')">⚖️ Resolve Dispute</button>
+                        <button class="btn" onclick="viewCaseDetails('blocking-789')">📋 View Details</button>
+                    </div>
+                    <div class="dispute-item">
+                        <strong>Blocking-790</strong>
+                        <span class="status-badge status-pending">Under Review</span>
+                        <p style="margin: 0.5rem 0; color: #718096;">
+                            Land: TS-2023-001-001-006<br>
+                            Owner: Suresh Reddy (Contesting)<br>
+                            Blocking Officer: VRO-Ramesh (ID-212)<br>
+                            Reason: Court order validity questioned<br>
+                            Filed: 1 day ago
+                        </p>
+                        <button class="btn btn-warning" onclick="resolveDispute('blocking-790')">⚖️ Resolve Dispute</button>
+                        <button class="btn" onclick="viewCaseDetails('blocking-790')">📋 View Details</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dispute Resolution -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background: linear-gradient(135deg, #ed8936, #dd6b20);">
+                        📋
+                    </div>
+                    <div>
+                        <div class="card-title">Dispute Resolution</div>
+                        <div style="color: #718096; font-size: 0.9rem;">Active dispute cases</div>
+                    </div>
+                </div>
+                <div id="dispute-resolution">
+                    <div class="dispute-item">
+                        <strong>Mutation Dispute-456</strong>
+                        <span class="status-badge status-pending">Mediation</span>
+                        <p style="margin: 0.5rem 0; color: #718096;">
+                            Parties: Ramesh Kumar vs Suresh Reddy<br>
+                            Subject: Ownership of TS-2023-001-001-002<br>
+                            Filed: 3 days ago<br>
+                            Next Hearing: 2024-01-20
+                        </p>
+                        <button class="btn btn-success" onclick="scheduleHearing('dispute-456')">📅 Schedule Hearing</button>
+                        <button class="btn" onclick="viewDisputeDetails('dispute-456')">📋 View Details</button>
+                    </div>
+                    <div class="dispute-item resolved">
+                        <strong>Boundary Dispute-123</strong>
+                        <span class="status-badge status-resolved">Resolved</span>
+                        <p style="margin: 0.5rem 0; color: #718096;">
+                            Parties: Venkatesh vs Murali<br>
+                            Subject: Boundary of TS-2023-001-001-001<br>
+                            Resolved: 2024-01-10<br>
+                            Resolution: Survey completed, boundaries clarified
+                        </p>
+                        <button class="btn" onclick="viewResolutionDetails('dispute-123')">📋 View Resolution</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Workflow History -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background: linear-gradient(135deg, #4299e1, #3182ce);">
+                        📊
+                    </div>
+                    <div>
+                        <div class="card-title">Workflow History</div>
+                        <div style="color: #718096; font-size: 0.9rem;">Complete workflow tracking</div>
+                    </div>
+                </div>
+                <div id="workflow-history">
+                    <div style="background: #f7fafc; padding: 1rem; margin-bottom: 1rem; border-radius: 8px;">
+                        <strong>2024-01-15</strong> - Mutation Workflow<br>
+                        <span style="color: #718096;">ULPID: TS-2023-001-001-002</span><br>
+                        <span style="color: #48bb78;">✅ Completed Successfully</span><br>
+                        <span style="color: #718096;">Duration: 5 days</span>
+                    </div>
+                    <div style="background: #f7fafc; padding: 1rem; margin-bottom: 1rem; border-radius: 8px;">
+                        <strong>2024-01-12</strong> - Blocking Workflow<br>
+                        <span style="color: #718096;">ULPID: TS-2023-001-001-005</span><br>
+                        <span style="color: #ed8936;">⚠️ Under Dispute</span><br>
+                        <span style="color: #718096;">Duration: Ongoing (3 days)</span>
+                    </div>
+                    <div style="background: #f7fafc; padding: 1rem; margin-bottom: 1rem; border-radius: 8px;">
+                        <strong>2024-01-10</strong> - Digitization Workflow<br>
+                        <span style="color: #718096;">ULPID: TS-2023-001-001-007</span><br>
+                        <span style="color: #48bb78;">✅ Completed Successfully</span><br>
+                        <span style="color: #718096;">Duration: 2 days</span>
+                    </div>
+                    <button class="btn" onclick="viewFullHistory()">📊 View Full History</button>
+                </div>
+            </div>
+
+            <!-- Audit Logs Access -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background: linear-gradient(135deg, #9f7aea, #805ad5);">
+                        🔍
+                    </div>
+                    <div>
+                        <div class="card-title">Audit Logs Access</div>
+                        <div style="color: #718096; font-size: 0.9rem;">Immutable audit trail</div>
+                    </div>
+                </div>
+                <div>
+                    <p style="color: #718096; margin-bottom: 1rem;">
+                        Access complete immutable audit logs for all activities within your jurisdiction
+                    </p>
+                    <div style="background: #f7fafc; padding: 1rem; margin-bottom: 1rem; border-radius: 8px;">
+                        <strong>📊 Audit Statistics:</strong><br>
+                        <span style="color: #718096;">Total Logs Today: 45</span><br>
+                        <span style="color: #718096;">High Risk Activities: 3</span><br>
+                        <span style="color: #718096;">Pending Reviews: 2</span>
+                    </div>
+                    <button class="btn" onclick="viewAuditLogs()">📊 View Audit Logs</button>
+                    <button class="btn btn-warning" onclick="exportAuditLogs()">📥 Export Logs</button>
+                </div>
+            </div>
+
+            <!-- Escalation Management -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background: linear-gradient(135deg, #f56565, #e53e3e);">
+                        🚨
+                    </div>
+                    <div>
+                        <div class="card-title">Escalation Management</div>
+                        <div style="color: #718096; font-size: 0.9rem;">Handle escalated cases</div>
+                    </div>
+                </div>
+                <div id="escalation-management">
+                    <div class="dispute-item high-priority">
+                        <strong>🚨 Escalated from VRO</strong>
+                        <span class="status-badge status-escalated">High Priority</span>
+                        <p style="margin: 0.5rem 0; color: #718096;">
+                            Case: Mutation-789<br>
+                            Escalated by: VRO-Ramesh (ID-212)<br>
+                            Reason: Complex ownership dispute<br>
+                            Escalated: 1 hour ago<br>
+                            Requires immediate attention
+                        </p>
+                        <button class="btn btn-danger" onclick="handleEscalation('escalation-789')">🚨 Handle Now</button>
+                        <button class="btn" onclick="viewEscalationDetails('escalation-789')">📋 View Details</button>
+                    </div>
+                    <div class="dispute-item">
+                        <strong>Escalated from Tahsildar</strong>
+                        <span class="status-badge status-pending">Medium Priority</span>
+                        <p style="margin: 0.5rem 0; color: #718096;">
+                            Case: Blocking-456<br>
+                            Escalated by: Tahsildar-Suresh (ID-301)<br>
+                            Reason: Legal interpretation required<br>
+                            Escalated: 4 hours ago
+                        </p>
+                        <button class="btn btn-warning" onclick="handleEscalation('escalation-456')">⚖️ Review</button>
+                        <button class="btn" onclick="viewEscalationDetails('escalation-456')">📋 View Details</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Jurisdiction Overview -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background: linear-gradient(135deg, #48bb78, #38a169);">
+                        🗺️
+                    </div>
+                    <div>
+                        <div class="card-title">Jurisdiction Overview</div>
+                        <div style="color: #718096; font-size: 0.9rem;">Revenue division statistics</div>
+                    </div>
+                </div>
+                <div id="jurisdiction-overview">
+                    <div style="background: #f7fafc; padding: 1rem; margin-bottom: 1rem; border-radius: 8px;">
+                        <strong>📊 Division Statistics:</strong><br>
+                        <span style="color: #718096;">Total Villages: 15</span><br>
+                        <span style="color: #718096;">Total Land Parcels: 1,234</span><br>
+                        <span style="color: #718096;">Active VROs: 8</span><br>
+                        <span style="color: #718096;">Active Tahsildars: 3</span>
+                    </div>
+                    <div style="background: #f7fafc; padding: 1rem; margin-bottom: 1rem; border-radius: 8px;">
+                        <strong>⚖️ Current Cases:</strong><br>
+                        <span style="color: #ed8936;">Pending Disputes: 5</span><br>
+                        <span style="color: #f56565;">Escalated Cases: 2</span><br>
+                        <span style="color: #48bb78;">Resolved This Month: 12</span>
+                    </div>
+                    <button class="btn" onclick="viewDetailedStats()">📊 Detailed Statistics</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dispute Resolution Modal -->
+    <div id="disputeModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('disputeModal')">&times;</span>
+            <h2>⚖️ Dispute Resolution</h2>
+            
+            <div class="form-group">
+                <label for="disputeType">Resolution Type:</label>
+                <select id="disputeType">
+                    <option value="">Select Resolution Type</option>
+                    <option value="mediation">Mediation</option>
+                    <option value="survey">Boundary Survey</option>
+                    <option value="legal">Legal Interpretation</option>
+                    <option value="escalation">Escalation to Higher Authority</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="resolutionDetails">Resolution Details:</label>
+                <textarea id="resolutionDetails" placeholder="Enter detailed resolution..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="nextSteps">Next Steps:</label>
+                <textarea id="nextSteps" placeholder="Describe next steps and timeline..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="hearingDate">Next Hearing Date (if applicable):</label>
+                <input type="date" id="hearingDate" style="width: 100%; padding: 0.75rem; border: 1px solid #e2e8f0; border-radius: 8px;">
+            </div>
+
+            <div style="display: flex; gap: 1rem; justify-content: flex-end; margin-top: 2rem;">
+                <button type="button" class="btn" onclick="closeModal('disputeModal')">Cancel</button>
+                <button type="button" class="btn btn-success" onclick="submitResolution()">✅ Submit Resolution</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Modal management
+        function openModal(modalId) {
+            document.getElementById(modalId).style.display = 'block';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        function resolveDispute(disputeId) {
+            openModal('disputeModal');
+            // TODO: Load dispute details into modal
+        }
+
+        function viewCaseDetails(caseId) {
+            alert(`Viewing details for case: ${caseId}`);
+            // TODO: Open case details modal
+        }
+
+        function scheduleHearing(disputeId) {
+            alert(`Scheduling hearing for dispute: ${disputeId}`);
+            // TODO: Open hearing scheduling modal
+        }
+
+        function viewDisputeDetails(disputeId) {
+            alert(`Viewing dispute details for: ${disputeId}`);
+            // TODO: Open dispute details modal
+        }
+
+        function viewResolutionDetails(disputeId) {
+            alert(`Viewing resolution details for: ${disputeId}`);
+            // TODO: Open resolution details modal
+        }
+
+        function viewFullHistory() {
+            alert('Opening full workflow history...');
+            // TODO: Open full history view
+        }
+
+        function viewAuditLogs() {
+            alert('Opening audit logs...');
+            // TODO: Open audit logs view
+        }
+
+        function exportAuditLogs() {
+            alert('Exporting audit logs...');
+            // TODO: Export audit logs
+        }
+
+        function handleEscalation(escalationId) {
+            alert(`Handling escalation: ${escalationId}`);
+            // TODO: Open escalation handling modal
+        }
+
+        function viewEscalationDetails(escalationId) {
+            alert(`Viewing escalation details for: ${escalationId}`);
+            // TODO: Open escalation details modal
+        }
+
+        function viewDetailedStats() {
+            alert('Opening detailed statistics...');
+            // TODO: Open detailed statistics view
+        }
+
+        function submitResolution() {
+            const disputeType = document.getElementById('disputeType').value;
+            const resolutionDetails = document.getElementById('resolutionDetails').value;
+            const nextSteps = document.getElementById('nextSteps').value;
+            const hearingDate = document.getElementById('hearingDate').value;
+
+            if (!disputeType || !resolutionDetails) {
+                alert('Please fill in all required fields.');
+                return;
+            }
+
+            alert('Dispute resolution submitted successfully!');
+            closeModal('disputeModal');
+            // TODO: Submit resolution to backend
+        }
+
+        // Load RDO data
+        async function loadRDOData() {
+            try {
+                // Load contested cases
+                const contestedResponse = await fetch('/api/workflows/rdo/contested-cases/');
+                const contestedData = await contestedResponse.json();
+                
+                // Load dispute cases
+                const disputeResponse = await fetch('/api/workflows/rdo/dispute-cases/');
+                const disputeData = await disputeResponse.json();
+                
+                // Load workflow history
+                const historyResponse = await fetch('/api/workflows/rdo/workflow-history/');
+                const historyData = await historyResponse.json();
+                
+                // Update UI with real data
+                updateContestedCases(contestedData);
+                updateDisputeResolution(disputeData);
+                updateWorkflowHistory(historyData);
+                
+            } catch (error) {
+                console.error('Error loading RDO data:', error);
+            }
+        }
+
+        function updateContestedCases(data) {
+            // Update with real data from API
+        }
+
+        function updateDisputeResolution(data) {
+            // Update with real data from API
+        }
+
+        function updateWorkflowHistory(data) {
+            // Update with real data from API
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadRDOData();
+            setInterval(loadRDOData, 30000); // Refresh every 30 seconds
+        });
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Modal Debug Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+        
+        .modal-content {
+            background-color: white;
+            margin: 15% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 80%;
+            max-width: 500px;
+            border-radius: 8px;
+        }
+        
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .close:hover {
+            color: black;
+        }
+        
+        .btn {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            cursor: pointer;
+            margin: 5px;
+            border-radius: 4px;
+        }
+        
+        .btn:hover {
+            background-color: #0056b3;
+        }
+        
+        .debug-info {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Modal Debug Test</h1>
+    
+    <div class="debug-info">
+        <h3>Debug Steps:</h3>
+        <ol>
+            <li>Open browser console (F12)</li>
+            <li>Click buttons below</li>
+            <li>Check console for errors</li>
+            <li>Verify modals appear</li>
+        </ol>
+    </div>
+    
+    <button class="btn" onclick="testDigitization()">Test Digitization Modal</button>
+    <button class="btn" onclick="testMutation()">Test Mutation Modal</button>
+    <button class="btn" onclick="testBlocking()">Test Blocking Modal</button>
+    
+    <div id="debugOutput"></div>
+    
+    <!-- Digitization Modal -->
+    <div id="digitizationModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('digitizationModal')">&times;</span>
+            <h2>📋 Land Record Digitization</h2>
+            <p>Digitization modal is working!</p>
+            <form>
+                <div style="margin: 10px 0;">
+                    <label>Survey Number:</label><br>
+                    <input type="text" id="surveyNumber" style="width: 100%; padding: 5px;">
+                </div>
+                <div style="margin: 10px 0;">
+                    <label>Village:</label><br>
+                    <input type="text" id="village" style="width: 100%; padding: 5px;">
+                </div>
+                <button type="button" class="btn" onclick="closeModal('digitizationModal')">Close</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Mutation Modal -->
+    <div id="mutationModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('mutationModal')">&times;</span>
+            <h2>🔄 Mutation Request</h2>
+            <p>Mutation modal is working!</p>
+            <form>
+                <div style="margin: 10px 0;">
+                    <label>ULPID:</label><br>
+                    <input type="text" id="mutationULPID" style="width: 100%; padding: 5px;">
+                </div>
+                <div style="margin: 10px 0;">
+                    <label>Mutation Type:</label><br>
+                    <select id="mutationType" style="width: 100%; padding: 5px;">
+                        <option>SALE</option>
+                        <option>INHERITANCE</option>
+                        <option>CORRECTION</option>
+                    </select>
+                </div>
+                <button type="button" class="btn" onclick="closeModal('mutationModal')">Close</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Blocking Modal -->
+    <div id="blockingModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('blockingModal')">&times;</span>
+            <h2>🚫 Land Record Blocking</h2>
+            <p>Blocking modal is working!</p>
+            <form>
+                <div style="margin: 10px 0;">
+                    <label>ULPID:</label><br>
+                    <input type="text" id="blockingULPID" style="width: 100%; padding: 5px;">
+                </div>
+                <div style="margin: 10px 0;">
+                    <label>Blocking Reason:</label><br>
+                    <select id="blockingReason" style="width: 100%; padding: 5px;">
+                        <option>COURT_CASE</option>
+                        <option>DISPUTE</option>
+                        <option>GOVT_ORDER</option>
+                    </select>
+                </div>
+                <button type="button" class="btn" onclick="closeModal('blockingModal')">Close</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Debug logging function
+        function debugLog(message) {
+            console.log('DEBUG:', message);
+            const debugDiv = document.getElementById('debugOutput');
+            debugDiv.innerHTML += '<p style="color: green;">✓ ' + message + '</p>';
+        }
+
+        // Modal management functions
+        function openModal(modalId) {
+            debugLog('Opening modal: ' + modalId);
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.style.display = 'block';
+                debugLog('Modal found and displayed');
+            } else {
+                debugLog('ERROR: Modal not found: ' + modalId);
+            }
+        }
+
+        function closeModal(modalId) {
+            debugLog('Closing modal: ' + modalId);
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.style.display = 'none';
+                debugLog('Modal hidden');
+            } else {
+                debugLog('ERROR: Modal not found: ' + modalId);
+            }
+        }
+
+        // Test functions
+        function testDigitization() {
+            debugLog('Testing digitization modal');
+            openModal('digitizationModal');
+        }
+
+        function testMutation() {
+            debugLog('Testing mutation modal');
+            openModal('mutationModal');
+        }
+
+        function testBlocking() {
+            debugLog('Testing blocking modal');
+            openModal('blockingModal');
+        }
+
+        // Original function names (to match main interface)
+        function openDigitizationModal() {
+            debugLog('openDigitizationModal called');
+            openModal('digitizationModal');
+        }
+
+        function openMutationModal() {
+            debugLog('openMutationModal called');
+            openModal('mutationModal');
+        }
+
+        function openBlockingModal() {
+            debugLog('openBlockingModal called');
+            openModal('blockingModal');
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+                debugLog('Modal closed by clicking outside');
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            debugLog('Page loaded and JavaScript initialized');
+            
+            // Check if modals exist
+            const modals = ['digitizationModal', 'mutationModal', 'blockingModal'];
+            modals.forEach(function(modalId) {
+                const modal = document.getElementById(modalId);
+                if (modal) {
+                    debugLog('Modal found: ' + modalId);
+                } else {
+                    debugLog('ERROR: Modal not found: ' + modalId);
+                }
+            });
+        });
+
+        debugLog('Debug script loaded');
+    </script>
+</body>
+</html>

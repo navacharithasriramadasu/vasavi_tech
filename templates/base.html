@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>{% block title %}Intelligent Land Registry System - Government of India{% endblock %}</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="{% static 'images/favicon.ico' %}">
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link href="{% static 'css/govt-portal.css' %}" rel="stylesheet">
+    <link href="{% static 'css/responsive.css' %}" rel="stylesheet">
+    
+    <!-- Print Styles -->
+    <link href="{% static 'css/print.css' %}" rel="stylesheet" media="print">
+    
+    <!-- Meta Tags for SEO -->
+    <meta name="description" content="Intelligent Land Registry System - Government of India Land Records Portal">
+    <meta name="keywords" content="land records, land registry, ULPID, mutation, digitization, government portal">
+    <meta name="author" content="Government of India">
+    
+    <!-- Open Graph Meta Tags -->
+    <meta property="og:title" content="Intelligent Land Registry System">
+    <meta property="og:description" content="Official Government Land Records Portal">
+    <meta property="og:image" content="{% static 'images/og-image.jpg' %}">
+    
+    <!-- Accessibility -->
+    <meta name="theme-color" content="#1a5276">
+    <meta name="msapplication-TileColor" content="#1a5276">
+    
+    <!-- Language Selector -->
+    {% if request.session.language %}
+    <html lang="{{ request.session.language }}">
+    {% else %}
+    <html lang="en">
+    {% endif %}
+</head>
+<body class="govt-portal">
+    <!-- Skip to main content for accessibility -->
+    <a href="#main-content" class="skip-to-main">Skip to main content</a>
+    
+    <!-- Header -->
+    <header class="govt-header">
+        <div class="container-fluid">
+            <div class="row align-items-center">
+                <!-- Government Emblem -->
+                <div class="col-auto">
+                    <div class="govt-emblem">
+                        <img src="{% static 'images/emblem.png' %}" alt="Government of India Emblem" class="emblem-img">
+                        <div class="emblem-text">
+                            <span class="govt-name">GOVERNMENT OF INDIA</span>
+                            <span class="dept-name">LAND RECORDS & SURVEY</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Portal Title -->
+                <div class="col">
+                    <h1 class="portal-title">Intelligent Land Registry System</h1>
+                    <p class="portal-subtitle">बुद्धिय भूमि रजिस्ट्री प्रणाली</p>
+                </div>
+                
+                <!-- Right Side Actions -->
+                <div class="col-auto">
+                    <div class="header-actions">
+                        <!-- Language Selector -->
+                        <div class="dropdown">
+                            <button class="btn btn-outline-light btn-sm dropdown-toggle" type="button" id="languageDropdown" data-bs-toggle="dropdown">
+                                <i class="fas fa-globe"></i>
+                                <span class="d-none d-md-inline">English</span>
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="?lang=en">English</a></li>
+                                <li><a class="dropdown-item" href="?lang=hi">हिन्दी</a></li>
+                                <li><a class="dropdown-item" href="?lang=te">తెలుగు</a></li>
+                                <li><a class="dropdown-item" href="?lang=ta">தமிழ்</a></li>
+                                <li><a class="dropdown-item" href="?lang=kn">ಕನ್ನಡ</a></li>
+                                <li><a class="dropdown-item" href="?lang=ml">മലയാളം</a></li>
+                            </ul>
+                        </div>
+                        
+                        <!-- Accessibility -->
+                        <button class="btn btn-outline-light btn-sm" type="button" onclick="toggleAccessibility()" title="Accessibility Options">
+                            <i class="fas fa-universal-access"></i>
+                        </button>
+                        
+                        <!-- User Menu -->
+                        {% if user.is_authenticated %}
+                        <div class="dropdown">
+                            <button class="btn btn-outline-light btn-sm dropdown-toggle" type="button" id="userDropdown" data-bs-toggle="dropdown">
+                                <i class="fas fa-user"></i>
+                                <span class="d-none d-md-inline">{{ user.get_full_name|default:user.username }}</span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="{% url 'profile' %}">
+                                    <i class="fas fa-user-circle"></i> My Profile
+                                </a></li>
+                                <li><a class="dropdown-item" href="{% url 'my_land' %}">
+                                    <i class="fas fa-map"></i> My Land Records
+                                </a></li>
+                                <li><a class="dropdown-item" href="{% url 'notifications' %}">
+                                    <i class="fas fa-bell"></i> Notifications
+                                    {% if unread_notifications > 0 %}
+                                    <span class="badge bg-danger">{{ unread_notifications }}</span>
+                                    {% endif %}
+                                </a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="{% url 'settings' %}">
+                                    <i class="fas fa-cog"></i> Settings
+                                </a></li>
+                                <li><a class="dropdown-item" href="{% url 'help' %}">
+                                    <i class="fas fa-question-circle"></i> Help
+                                </a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="{% url 'logout' %}">
+                                    <i class="fas fa-sign-out-alt"></i> Logout
+                                </a></li>
+                            </ul>
+                        </div>
+                        {% else %}
+                        <a href="{% url 'login' %}" class="btn btn-primary btn-sm">
+                            <i class="fas fa-sign-in-alt"></i> Login
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <!-- Navigation -->
+    <nav class="govt-nav">
+        <div class="container-fluid">
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'home' %}">
+                            <i class="fas fa-home"></i> Home
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="servicesDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-cogs"></i> Services
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{% url 'search_land' %}">
+                                <i class="fas fa-search"></i> Search Land Records
+                            </a></li>
+                            <li><a class="dropdown-item" href="{% url 'digitization' %}">
+                                <i class="fas fa-database"></i> Digitization
+                            </a></li>
+                            <li><a class="dropdown-item" href="{% url 'mutation' %}">
+                                <i class="fas fa-exchange-alt"></i> Mutation
+                            </a></li>
+                            <li><a class="dropdown-item" href="{% url 'certificates' %}">
+                                <i class="fas fa-certificate"></i> Certificates
+                            </a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="resourcesDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-book"></i> Resources
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{% url 'guidelines' %}">
+                                <i class="fas fa-info-circle"></i> Guidelines
+                            </a></li>
+                            <li><a class="dropdown-item" href="{% url 'forms' %}">
+                                <i class="fas fa-file-alt"></i> Forms
+                            </a></li>
+                            <li><a class="dropdown-item" href="{% url 'fees' %}">
+                                <i class="fas fa-rupee-sign"></i> Fees
+                            </a></li>
+                            <li><a class="dropdown-item" href="{% url 'contacts' %}">
+                                <i class="fas fa-phone"></i> Contact Us
+                            </a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'help' %}">
+                            <i class="fas fa-question-circle"></i> Help
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Breadcrumb -->
+    {% block breadcrumb %}
+    <nav aria-label="breadcrumb" class="breadcrumb-nav">
+        <div class="container-fluid">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+                {% block breadcrumb_items %}{% endblock %}
+            </ol>
+        </div>
+    </nav>
+    {% endblock %}
+    
+    <!-- Main Content -->
+    <main id="main-content" class="main-content">
+        {% block content %}
+        {% endblock %}
+    </main>
+    
+    <!-- Footer -->
+    <footer class="govt-footer">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-md-4">
+                    <h5>Quick Links</h5>
+                    <ul class="footer-links">
+                        <li><a href="{% url 'home' %}">Home</a></li>
+                        <li><a href="{% url 'about' %}">About ILRS</a></li>
+                        <li><a href="{% url 'services' %}">Services</a></li>
+                        <li><a href="{% url 'contact' %}">Contact Us</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h5>Important Links</h5>
+                    <ul class="footer-links">
+                        <li><a href="https://www.india.gov.in" target="_blank">Government of India</a></li>
+                        <li><a href="https://www.landrecords.gov.in" target="_blank">Land Records Portal</a></li>
+                        <li><a href="https://www.digilocker.gov.in" target="_blank">DigiLocker</a></li>
+                        <li><a href="https://www.aadhaar.gov.in" target="_blank">Aadhaar</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h5>Contact Information</h5>
+                    <ul class="footer-links">
+                        <li><i class="fas fa-phone"></i> Toll-Free: 1800-123-4567</li>
+                        <li><i class="fas fa-envelope"></i> help@ilrs.gov.in</li>
+                        <li><i class="fas fa-clock"></i> 24x7 Helpline</li>
+                    </ul>
+                </div>
+            </div>
+            <hr class="footer-divider">
+            <div class="row">
+                <div class="col-md-6">
+                    <p class="footer-text">© 2024 Government of India. All rights reserved.</p>
+                </div>
+                <div class="col-md-6 text-end">
+                    <a href="{% url 'privacy' %}" class="footer-link">Privacy Policy</a> |
+                    <a href="{% url 'terms' %}" class="footer-link">Terms of Use</a> |
+                    <a href="{% url 'accessibility' %}" class="footer-link">Accessibility</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- Accessibility Modal -->
+    <div class="modal fade" id="accessibilityModal" tabindex="-1" aria-labelledby="accessibilityModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="accessibilityModalLabel">Accessibility Options</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="accessibility-options">
+                        <div class="form-group">
+                            <label for="fontSize">Font Size</label>
+                            <select class="form-select" id="fontSize" onchange="changeFontSize(this.value)">
+                                <option value="normal">Normal</option>
+                                <option value="large">Large</option>
+                                <option value="extra-large">Extra Large</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="contrastMode">Contrast Mode</label>
+                            <select class="form-select" id="contrastMode" onchange="changeContrast(this.value)">
+                                <option value="normal">Normal</option>
+                                <option value="high">High Contrast</option>
+                                <option value="dark">Dark Mode</option>
+                            </select>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="screenReader" onchange="toggleScreenReader()">
+                            <label class="form-check-label" for="screenReader">Screen Reader Optimized</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+        <div class="loading-spinner">
+            <div class="spinner-border text-primary" role="status">
+                <span class="sr-only">Loading...</span>
+            </div>
+            <p class="loading-text">Please wait...</p>
+        </div>
+    </div>
+    
+    <!-- Error Modal -->
+    <div class="modal fade" id="errorModal" tabindex="-1" aria-labelledby="errorModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title" id="errorModalLabel">Error</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="errorMessage"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Success Modal -->
+    <div class="modal fade" id="successModal" tabindex="-1" aria-labelledby="successModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title" id="successModalLabel">Success</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="successMessage"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JS -->
+    <script src="{% static 'js/govt-portal.js' %}"></script>
+    <script src="{% static 'js/accessibility.js' %}"></script>
+    <script src="{% static 'js/feature-phone.js' %}"></script>
+    
+    <!-- Feature Phone Detection -->
+    <script>
+        // Detect feature phone and adjust UI
+        if (isFeaturePhone()) {
+            document.body.classList.add('feature-phone');
+            // Load feature phone specific scripts
+            loadFeaturePhoneUI();
+        }
+        
+        // Initialize tooltips
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+        
+        // Initialize popovers
+        var popoverTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="popover"]'));
+        var popoverList = popoverTriggerList.map(function (popoverTriggerEl) {
+            return new bootstrap.Popover(popoverTriggerEl);
+        });
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

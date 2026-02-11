@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - ILRS</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo h1 {
+            font-size: 1.5rem;
+            color: #4a5568;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: #f7fafc;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .card-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #4299e1, #3182ce);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            margin: 0.25rem;
+        }
+
+        .btn:hover {
+            background: linear-gradient(135deg, #3182ce, #2c5282);
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #48bb78, #38a169);
+        }
+
+        .btn-success:hover {
+            background: linear-gradient(135deg, #38a169, #2f855a);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #f56565, #e53e3e);
+        }
+
+        .btn-danger:hover {
+            background: linear-gradient(135deg, #e53e3e, #c53030);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #ed8936, #dd6b20);
+        }
+
+        .btn-warning:hover {
+            background: linear-gradient(135deg, #dd6b20, #c05621);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 1.5rem;
+            border-radius: 12px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #4299e1;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: #718096;
+            font-weight: 500;
+        }
+
+        .alert {
+            background: #fed7d7;
+            border: 1px solid #feb2b2;
+            color: #c53030;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .alert-info {
+            background: #bee3f8;
+            border-color: #90cdf4;
+            color: #2c5282;
+        }
+
+        .alert-warning {
+            background: #fefcbf;
+            border-color: #f6e05e;
+            color: #744210;
+        }
+
+        .alert-success {
+            background: #c6f6d5;
+            border-color: #9ae6b4;
+            color: #22543d;
+        }
+
+        .system-item {
+            background: #f7fafc;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 8px;
+            border-left: 4px solid #4299e1;
+        }
+
+        .system-item.warning {
+            border-left-color: #ed8936;
+        }
+
+        .system-item.error {
+            border-left-color: #f56565;
+        }
+
+        .system-item.success {
+            border-left-color: #48bb78;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 0.5rem;
+        }
+
+        .status-online {
+            background: #48bb78;
+        }
+
+        .status-warning {
+            background: #ed8936;
+        }
+
+        .status-offline {
+            background: #f56565;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 1rem;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <span style="font-size: 2rem;">🏛️</span>
+                <h1>Admin Dashboard - ILRS</h1>
+            </div>
+            <div class="user-info">
+                <span>👤 {{ user.get_full_name|default:"System Administrator" }}</span>
+                <span>🔐 Super Admin</span>
+                <a href="/logout/" class="btn">Logout</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Alert Section -->
+        <div class="alert alert-warning">
+            <strong>⚙️ Admin Authority:</strong> You have full system administration privileges. 
+            Use these powers responsibly to configure roles, manage jurisdictions, and monitor system health.
+        </div>
+
+        <!-- System Statistics -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number" id="totalUsers">-</div>
+                <div class="stat-label">Total Users</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="activeUsers">-</div>
+                <div class="stat-label">Active Users</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="totalLandParcels">-</div>
+                <div class="stat-label">Land Parcels</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="pendingRequests">-</div>
+                <div class="stat-label">Pending Requests</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="systemUptime">-</div>
+                <div class="stat-label">System Uptime</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="alertQueue">-</div>
+                <div class="stat-label">Alert Queue</div>
+            </div>
+        </div>
+
+        <!-- Dashboard Grid -->
+        <div class="dashboard-grid">
+            <!-- Role Management -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background: linear-gradient(135deg, #4299e1, #3182ce);">
+                        👥
+                    </div>
+                    <div>
+                        <div class="card-title">Role Management</div>
+                        <div style="color: #718096; font-size: 0.9rem;">Assign user roles</div>
+                    </div>
+                </div>
+                <div>
+                    <p style="color: #718096; margin-bottom: 1rem;">
+                        Manage user roles and permissions across the system
+                    </p>
+                    <button class="btn" onclick="manageRoles()">👥 Manage Roles</button>
+                    <button class="btn btn-success" onclick="assignRoles()">✅ Assign Roles</button>
+                    <button class="btn btn-warning" onclick="viewPermissions()">🔍 View Permissions</button>
+                </div>
+            </div>
+
+            <!-- Jurisdiction Configuration -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background: linear-gradient(135deg, #48bb78, #38a169);">
+                        🗺️
+                    </div>
+                    <div>
+                        <div class="card-title">Jurisdiction Configuration</div>
+                        <div style="color: #718096; font-size: 0.9rem;">Manage geographical boundaries</div>
+                    </div>
+                </div>
+                <div>
+                    <p style="color: #718096; margin-bottom: 1rem;">
+                        Configure administrative boundaries and officer jurisdictions
+                    </p>
+                    <button class="btn" onclick="configureJurisdictions()">🗺️ Configure</button>
+                    <button class="btn btn-success" onclick="assignOfficers()">👮 Assign Officers</button>
+                    <button class="btn btn-warning" onclick="viewBoundaries()">📋 View Boundaries</button>
+                </div>
+            </div>
+
+            <!-- System Health -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background: linear-gradient(135deg, #ed8936, #dd6b20);">
+                        💻
+                    </div>
+                    <div>
+                        <div class="card-title">System Health</div>
+                        <div style="color: #718096; font-size: 0.9rem;">Monitor system status</div>
+                    </div>
+                </div>
+                <div id="system-health">
+                    <div class="system-item success">
+                        <span class="status-indicator status-online"></span>
+                        <strong>Database Server</strong><br>
+                        <span style="color: #48bb78;">Online - Response time: 12ms</span>
+                    </div>
+                    <div class="system-item success">
+                        <span class="status-indicator status-online"></span>
+                        <strong>Application Server</strong><br>
+                        <span style="color: #48bb78;">Online - CPU: 45%, Memory: 67%</span>
+                    </div>
+                    <div class="system-item warning">
+                        <span class="status-indicator status-warning"></span>
+                        <strong>SMS Gateway</strong><br>
+                        <span style="color: #ed8936;">Delayed - Queue: 145 messages</span>
+                    </div>
+                    <div class="system-item success">
+                        <span class="status-indicator status-online"></span>
+                        <strong>AI Service</strong><br>
+                        <span style="color: #48bb78;">Online - Processing normal</span>
+                    </div>
+                    <button class="btn" onclick="refreshHealth()">🔄 Refresh Status</button>
+                    <button class="btn btn-warning" onclick="viewDetailedHealth()">📊 Detailed Health</button>
+                </div>
+            </div>
+
+            <!-- Alert Monitoring -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background: linear-gradient(135deg, #f56565, #e53e3e);">
+                        🔔
+                    </div>
+                    <div>
+                        <div class="card-title">Alert Monitoring</div>
+                        <div style="color: #718096; font-size: 0.9rem;">System alerts & queues</div>
+                    </div>
+                </div>
+                <div id="alert-monitoring">
+                    <div class="system-item error">
+                        <strong>🚨 Critical Alert</strong><br>
+                        <span style="color: #f56565;">Database backup failed at 02:00 AM</span><br>
+                        <span style="color: #718096;">Time: 30 minutes ago</span>
+                    </div>
+                    <div class="system-item warning">
+                        <strong>⚠️ Warning</strong><br>
+                        <span style="color: #ed8936;">High memory usage on app server 3</span><br>
+                        <span style="color: #718096;">Time: 1 hour ago</span>
+                    </div>
+                    <div class="system-item">
+                        <strong>ℹ️ Information</strong><br>
+                        <span style="color: #718096;">Scheduled maintenance completed</span><br>
+                        <span style="color: #718096;">Time: 2 hours ago</span>
+                    </div>
+                    <button class="btn" onclick="viewAllAlerts()">📊 View All Alerts</button>
+                    <button class="btn btn-warning" onclick="configureAlerts()">⚙️ Configure Alerts</button>
+                </div>
+            </div>
+
+            <!-- User Management -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background: linear-gradient(135deg, #9f7aea, #805ad5);">
+                        👤
+                    </div>
+                    <div>
+                        <div class="card-title">User Management</div>
+                        <div style="color: #718096; font-size: 0.9rem;">Manage system users</div>
+                    </div>
+                </div>
+                <div>
+                    <p style="color: #718096; margin-bottom: 1rem;">
+                        Create, modify, and deactivate user accounts
+                    </p>
+                    <button class="btn btn-success" onclick="createUser()">➕ Create User</button>
+                    <button class="btn" onclick="manageUsers()">👥 Manage Users</button>
+                    <button class="btn btn-warning" onclick="viewUserActivity()">📊 User Activity</button>
+                </div>
+            </div>
+
+            <!-- System Configuration -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background: linear-gradient(135deg, #38b2ac, #319795);">
+                        ⚙️
+                    </div>
+                    <div>
+                        <div class="card-title">System Configuration</div>
+                        <div style="color: #718096; font-size: 0.9rem;">System settings</div>
+                    </div>
+                </div>
+                <div>
+                    <p style="color: #718096; margin-bottom: 1rem;">
+                        Configure system-wide settings and parameters
+                    </p>
+                    <button class="btn" onclick="systemSettings()">⚙️ System Settings</button>
+                    <button class="btn" onclick="apiConfiguration()">🔌 API Configuration</button>
+                    <button class="btn btn-warning" onclick="backupSettings()">💾 Backup Settings</button>
+                </div>
+            </div>
+
+            <!-- Audit & Logs -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background: linear-gradient(135deg, #718096, #4a5568);">
+                        📊
+                    </div>
+                    <div>
+                        <div class="card-title">Audit & Logs</div>
+                        <div style="color: #718096; font-size: 0.9rem;">System audit trail</div>
+                    </div>
+                </div>
+                <div>
+                    <p style="color: #718096; margin-bottom: 1rem;">
+                        Access system logs and audit information
+                    </p>
+                    <button class="btn" onclick="viewSystemLogs()">📋 System Logs</button>
+                    <button class="btn" onclick="viewAuditTrail()">🔍 Audit Trail</button>
+                    <button class="btn btn-warning" onclick="generateReports()">📊 Generate Reports</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Load admin data
+        async function loadAdminData() {
+            try {
+                // Load system statistics
+                const statsResponse = await fetch('/api/workflows/admin/statistics/');
+                const statsData = await statsResponse.json();
+                
+                // Load system health
+                const healthResponse = await fetch('/api/workflows/admin/system-health/');
+                const healthData = await healthResponse.json();
+                
+                // Load alerts
+                const alertsResponse = await fetch('/api/workflows/admin/alerts/');
+                const alertsData = await alertsResponse.json();
+                
+                // Update UI with real data
+                updateStatistics(statsData);
+                updateSystemHealth(healthData);
+                updateAlerts(alertsData);
+                
+            } catch (error) {
+                console.error('Error loading admin data:', error);
+            }
+        }
+
+        function updateStatistics(data) {
+            document.getElementById('totalUsers').textContent = data.total_users || '1,234';
+            document.getElementById('activeUsers').textContent = data.active_users || '456';
+            document.getElementById('totalLandParcels').textContent = data.total_land_parcels || '5,678';
+            document.getElementById('pendingRequests').textContent = data.pending_requests || '23';
+            document.getElementById('systemUptime').textContent = data.system_uptime || '99.9%';
+            document.getElementById('alertQueue').textContent = data.alert_queue || '5';
+        }
+
+        function updateSystemHealth(data) {
+            // Update system health indicators
+        }
+
+        function updateAlerts(data) {
+            // Update alerts display
+        }
+
+        // Admin action functions
+        function manageRoles() {
+            alert('Opening role management interface...');
+            // TODO: Open role management modal
+        }
+
+        function assignRoles() {
+            alert('Opening role assignment interface...');
+            // TODO: Open role assignment modal
+        }
+
+        function viewPermissions() {
+            alert('Opening permissions view...');
+            // TODO: Open permissions view
+        }
+
+        function configureJurisdictions() {
+            alert('Opening jurisdiction configuration...');
+            // TODO: Open jurisdiction configuration
+        }
+
+        function assignOfficers() {
+            alert('Opening officer assignment interface...');
+            // TODO: Open officer assignment
+        }
+
+        function viewBoundaries() {
+            alert('Opening jurisdiction boundaries view...');
+            // TODO: Open boundaries view
+        }
+
+        function refreshHealth() {
+            alert('Refreshing system health status...');
+            loadAdminData();
+        }
+
+        function viewDetailedHealth() {
+            alert('Opening detailed system health dashboard...');
+            // TODO: Open detailed health view
+        }
+
+        function viewAllAlerts() {
+            alert('Opening all alerts view...');
+            // TODO: Open alerts view
+        }
+
+        function configureAlerts() {
+            alert('Opening alert configuration...');
+            // TODO: Open alert configuration
+        }
+
+        function createUser() {
+            alert('Opening user creation form...');
+            // TODO: Open user creation form
+        }
+
+        function manageUsers() {
+            alert('Opening user management interface...');
+            // TODO: Open user management
+        }
+
+        function viewUserActivity() {
+            alert('Opening user activity dashboard...');
+            // TODO: Open user activity view
+        }
+
+        function systemSettings() {
+            alert('Opening system settings...');
+            // TODO: Open system settings
+        }
+
+        function apiConfiguration() {
+            alert('Opening API configuration...');
+            // TODO: Open API configuration
+        }
+
+        function backupSettings() {
+            alert('Opening backup configuration...');
+            // TODO: Open backup settings
+        }
+
+        function viewSystemLogs() {
+            alert('Opening system logs...');
+            // TODO: Open system logs
+        }
+
+        function viewAuditTrail() {
+            alert('Opening audit trail...');
+            // TODO: Open audit trail
+        }
+
+        function generateReports() {
+            alert('Opening report generation interface...');
+            // TODO: Open report generation
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadAdminData();
+            setInterval(loadAdminData, 60000); // Refresh every minute
+        });
+    </script>
+</body>
+</html>

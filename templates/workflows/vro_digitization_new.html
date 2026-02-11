@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>New Digitization - VRO - ILRS</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f5f5f5; padding: 20px; }
+        h1 { color: #333; }
+        form { background: #fff; padding: 20px; border-radius: 6px; max-width: 600px; }
+        .field { margin-bottom: 12px; }
+        label { display: block; font-weight: bold; margin-bottom: 4px; }
+        input, select, textarea { width: 100%; padding: 6px; box-sizing: border-box; }
+        button { padding: 8px 14px; background: #007bff; border: none; color: white; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        .note { margin-top: 10px; color: #555; font-size: 13px; }
+    </style>
+</head>
+<body>
+    <h1>New Land Record Digitization</h1>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="field">
+            <label>Survey Number</label>
+            <input type="text" name="survey_number" required>
+        </div>
+        <div class="field">
+            <label>Village</label>
+            <input type="text" name="village" required>
+        </div>
+        <div class="field">
+            <label>Mandal</label>
+            <input type="text" name="mandal" required>
+        </div>
+        <div class="field">
+            <label>District</label>
+            <input type="text" name="district" required>
+        </div>
+        <div class="field">
+            <label>Owner Name</label>
+            <input type="text" name="owner_name" required>
+        </div>
+        <div class="field">
+            <label>Owner Mobile</label>
+            <input type="text" name="owner_mobile" value="8341590704" required>
+        </div>
+        <div class="field">
+            <label>Nominee Mobile</label>
+            <input type="text" name="nominee_mobile" value="7093211385" required>
+        </div>
+        <div class="field">
+            <label>Upload Title Deed (optional)</label>
+            <input type="file" name="title_deed">
+        </div>
+        <div class="field">
+            <label>Upload Survey Map (optional)</label>
+            <input type="file" name="survey_map">
+        </div>
+        <div class="field">
+            <label>Upload Ownership Proof (optional)</label>
+            <input type="file" name="ownership_proof">
+        </div>
+        <button type="submit">Create Digitization Request</button>
+    </form>
+    <p class="note">
+        On submission, ILRS will create an inactive land record, a digitization request, and send
+        SMS alerts to owner (8341590704) and nominee (7093211385). Tahsildar verification is required
+        before the record becomes ACTIVE.
+    </p>
+</body>
+</html>
+

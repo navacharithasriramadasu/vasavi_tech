@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VRO Dashboard - DEBUG VERSION</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #f5f5f5;
+        }
+        
+        .debug-box {
+            background: #fff;
+            border: 2px solid #007bff;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+        
+        .test-button {
+            background: #007bff;
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 10px;
+            font-size: 16px;
+        }
+        
+        .test-button:hover {
+            background: #0056b3;
+        }
+        
+        .console-output {
+            background: #000;
+            color: #0f0;
+            padding: 10px;
+            border-radius: 5px;
+            font-family: monospace;
+            height: 200px;
+            overflow-y: auto;
+            margin: 10px 0;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+        
+        .modal-content {
+            background-color: white;
+            margin: 15% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 80%;
+            max-width: 500px;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="debug-box">
+        <h1>🔍 VRO DASHBOARD DEBUG VERSION</h1>
+        <p>This is a minimal test version to identify JavaScript issues.</p>
+        
+        <h3>JavaScript Status:</h3>
+        <div id="js-status">Checking...</div>
+        
+        <h3>Test Buttons:</h3>
+        <button class="test-button" onclick="testBasicAlert()">Test Basic Alert</button>
+        <button class="test-button" onclick="testModal()">Test Modal</button>
+        <button class="test-button" onclick="testFetch()">Test API Call</button>
+        <button class="test-button" onclick="testGetCookie()">Test getCookie</button>
+        
+        <h3>Console Output:</h3>
+        <div id="console-output" class="console-output">Console messages will appear here...</div>
+    </div>
+
+    <!-- Test Modal -->
+    <div id="testModal" class="modal">
+        <div class="modal-content">
+            <h2>Test Modal</h2>
+            <p>If you can see this, the modal is working!</p>
+            <button class="test-button" onclick="closeModal()">Close Modal</button>
+        </div>
+    </div>
+
+    <script>
+        // DEBUG: Log when script loads
+        logToConsole('🚀 DEBUG SCRIPT LOADED');
+        
+        // Update JavaScript status
+        document.getElementById('js-status').innerHTML = '✅ JavaScript is LOADED and RUNNING';
+        
+        // Console logging function
+        function logToConsole(message) {
+            console.log(message);
+            const consoleDiv = document.getElementById('console-output');
+            const timestamp = new Date().toLocaleTimeString();
+            consoleDiv.innerHTML += `[${timestamp}] ${message}\n`;
+            consoleDiv.scrollTop = consoleDiv.scrollHeight;
+        }
+        
+        // Test functions
+        function testBasicAlert() {
+            logToConsole('📢 Testing basic alert...');
+            alert('Basic alert is working! JavaScript is functional.');
+            logToConsole('✅ Basic alert test PASSED');
+        }
+        
+        function testModal() {
+            logToConsole('🪟 Testing modal...');
+            try {
+                document.getElementById('testModal').style.display = 'block';
+                logToConsole('✅ Modal opened successfully');
+            } catch (error) {
+                logToConsole('❌ Modal error: ' + error.message);
+            }
+        }
+        
+        function closeModal() {
+            logToConsole('🔒 Closing modal...');
+            try {
+                document.getElementById('testModal').style.display = 'none';
+                logToConsole('✅ Modal closed successfully');
+            } catch (error) {
+                logToConsole('❌ Modal close error: ' + error.message);
+            }
+        }
+        
+        function testFetch() {
+            logToConsole('🌐 Testing fetch API...');
+            fetch('/api/workflows/system-status/', {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => {
+                logToConsole('📡 API Response status: ' + response.status);
+                return response.json();
+            })
+            .then(data => {
+                logToConsole('📊 API Response data: ' + JSON.stringify(data).substring(0, 100) + '...');
+                logToConsole('✅ Fetch API test PASSED');
+            })
+            .catch(error => {
+                logToConsole('❌ Fetch API error: ' + error.message);
+            });
+        }
+        
+        function testGetCookie() {
+            logToConsole('🍪 Testing getCookie function...');
+            try {
+                // Test getCookie function
+                function getCookie(name) {
+                    let cookieValue = null;
+                    if (document.cookie && document.cookie !== '') {
+                        const cookies = document.cookie.split(';');
+                        for (let i = 0; i < cookies.length; i++) {
+                            const cookie = cookies[i].trim();
+                            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                                break;
+                            }
+                        }
+                    }
+                    return cookieValue;
+                }
+                
+                const csrfToken = getCookie('csrftoken');
+                logToConsole('🍪 CSRF Token: ' + (csrfToken ? 'FOUND' : 'NOT FOUND'));
+                logToConsole('✅ getCookie test PASSED');
+            } catch (error) {
+                logToConsole('❌ getCookie error: ' + error.message);
+            }
+        }
+        
+        // Test if onclick handlers are attached
+        document.addEventListener('DOMContentLoaded', function() {
+            logToConsole('📄 DOM Content Loaded');
+            
+            // Check if buttons exist
+            const buttons = document.querySelectorAll('.test-button');
+            logToConsole('🔘 Found ' + buttons.length + ' test buttons');
+            
+            // Test each button
+            buttons.forEach((button, index) => {
+                logToConsole('🔘 Button ' + (index + 1) + ': ' + button.textContent + ' - onclick: ' + (button.onclick ? 'ATTACHED' : 'NOT ATTACHED'));
+            });
+            
+            // Check for any JavaScript errors
+            window.onerror = function(message, source, lineno, colno, error) {
+                logToConsole('❌ JAVASCRIPT ERROR: ' + message + ' at ' + source + ':' + lineno);
+                return true;
+            };
+            
+            logToConsole('🎯 DEBUG SETUP COMPLETE - Ready for testing!');
+        });
+        
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+                logToConsole('🔒 Modal closed by clicking outside');
+            }
+        }
+        
+        logToConsole('🎯 DEBUG SCRIPT INITIALIZED');
+    </script>
+</body>
+</html>

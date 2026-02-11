@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Land Details - VRO - ILRS</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f5f5f5; padding: 20px; }
+        h1 { color: #333; }
+        .card { background: #fff; padding: 20px; border-radius: 6px; max-width: 700px; }
+        .field { margin-bottom: 8px; }
+        .label { font-weight: bold; display: inline-block; width: 180px; }
+        .note { margin-top: 10px; color: #555; font-size: 13px; }
+        a.btn { display: inline-block; margin-top: 10px; padding: 8px 14px; background: #007bff; color: #fff; text-decoration: none; border-radius: 4px; }
+        a.btn:hover { background: #0056b3; }
+    </style>
+</head>
+<body>
+    <h1>Land Details - {{ land_parcel.ulpid }}</h1>
+    <div class="card">
+        <div class="field">
+            <span class="label">ULPID:</span> {{ land_parcel.ulpid }}
+        </div>
+        <div class="field">
+            <span class="label">Owner:</span> {{ land_parcel.current_owner.get_full_name }} ({{ land_parcel.current_owner.mobile_number }})
+        </div>
+        <div class="field">
+            <span class="label">Survey Number:</span> {{ land_parcel.survey_number.survey_number }}
+        </div>
+        <div class="field">
+            <span class="label">Village:</span> {{ land_parcel.survey_number.village.name }}
+        </div>
+        <div class="field">
+            <span class="label">Mandal:</span> {{ land_parcel.survey_number.village.taluk.name }}
+        </div>
+        <div class="field">
+            <span class="label">District:</span> {{ land_parcel.survey_number.village.taluk.revenue_division.district.name }}
+        </div>
+        <div class="field">
+            <span class="label">Area (acres):</span> {{ land_parcel.area_acres }}
+        </div>
+        <div class="field">
+            <span class="label">Status:</span> {{ land_parcel.status }}{% if land_parcel.is_blocked %} (BLOCKED){% endif %}
+        </div>
+        <div class="field">
+            <span class="label">Last Mutation Date:</span> {{ land_parcel.last_mutation_date|default:"N/A" }}
+        </div>
+    </div>
+    <p class="note">
+        This access has already triggered SMS alerts to the owner (8341590704) and nominee (7093211385)
+        stating that the record was accessed by {{ request.user.get_full_name }} for official processing.
+        No silent access is permitted under ILRS.
+    </p>
+    <a class="btn" href="{% url 'vro_jurisdiction_lands' %}">← Back to Jurisdiction Lands</a>
+</body>
+</html>
+

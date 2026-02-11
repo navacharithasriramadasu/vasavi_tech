@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VRO Dashboard - ILRS</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo h1 {
+            font-size: 1.5rem;
+            color: #4a5568;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: #f7fafc;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .card-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #4299e1, #3182ce);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            margin: 0.25rem;
+        }
+
+        .btn:hover {
+            background: linear-gradient(135deg, #3182ce, #2c5282);
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #48bb78, #38a169);
+        }
+
+        .btn-success:hover {
+            background: linear-gradient(135deg, #38a169, #2f855a);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #ed8936, #dd6b20);
+        }
+
+        .btn-warning:hover {
+            background: linear-gradient(135deg, #dd6b20, #c05621);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #f56565, #e53e3e);
+        }
+
+        .btn-danger:hover {
+            background: linear-gradient(135deg, #e53e3e, #c53030);
+        }
+
+        .land-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .land-item {
+            background: #f7fafc;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 8px;
+            border-left: 4px solid #4299e1;
+        }
+
+        .land-item.blocked {
+            border-left-color: #f56565;
+        }
+
+        .land-item.pending {
+            border-left-color: #ed8936;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
+        }
+
+        .status-active {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .status-blocked {
+            background: #fed7d7;
+            color: #c53030;
+        }
+
+        .status-pending {
+            background: #fefcbf;
+            color: #744210;
+        }
+
+        .request-item {
+            background: #f7fafc;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 8px;
+            border-left: 4px solid #ed8936;
+        }
+
+        .request-item.approved {
+            border-left-color: #48bb78;
+        }
+
+        .request-item.rejected {
+            border-left-color: #f56565;
+        }
+
+        .alert {
+            background: #fed7d7;
+            border: 1px solid #feb2b2;
+            color: #c53030;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .alert-info {
+            background: #bee3f8;
+            border-color: #90cdf4;
+            color: #2c5282;
+        }
+
+        .alert-success {
+            background: #c6f6d5;
+            border-color: #9ae6b4;
+            color: #22543d;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 2rem;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: black;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .file-upload {
+            border: 2px dashed #e2e8f0;
+            border-radius: 8px;
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.3s ease;
+        }
+
+        .file-upload:hover {
+            border-color: #4299e1;
+        }
+
+        .file-upload.dragover {
+            border-color: #4299e1;
+            background: #f7fafc;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 1rem;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <span style="font-size: 2rem;">🏛️</span>
+                <h1>VRO Dashboard - ILRS</h1>
+            </div>
+            <div class="user-info">
+                <span>👤 {{ user.get_full_name|default:"VRO Officer" }}</span>
+                <span>🆔 {{ user.employee_id|default:"ID-XXX" }}</span>
+                <span>📍 {{ user.jurisdiction_code|default:"Jurisdiction" }}</span>
+                <a href="/logout/" class="btn">Logout</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Alert Section -->
+        <div class="alert alert-info">
+            <strong>🔒 VRO Authority:</strong> You can initiate workflows but cannot finalize mutations. 
+            All actions require owner/nominee consent and Tahsildar approval.
+        </div>
+
+        <!-- Dashboard Grid -->
+        <div class="dashboard-grid">
+            <!-- Land Record Digitization -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background: linear-gradient(135deg, #48bb78, #38a169);">
+                        📋
+                    </div>
+                    <div>
+                        <div class="card-title">Land Record Digitization</div>
+                        <div style="color: #718096; font-size: 0.9rem;">Create digital land records</div>
+                    </div>
+                </div>
+                <div>
+                    <p style="color: #718096; margin-bottom: 1rem;">
+                        Convert physical land records to digital format with verification
+                    </p>
+                    <button class="btn btn-success" onclick="openDigitizationModal()">📝 New Digitization</button>
+                    <button class="btn" onclick="viewDigitizationRequests()">📋 View Requests</button>
+                </div>
+            </div>
+
+            <!-- Mutation Request -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background: linear-gradient(135deg, #4299e1, #3182ce);">
+                        🔄
+                    </div>
+                    <div>
+                        <div class="card-title">Mutation Request</div>
+                        <div style="color: #718096; font-size: 0.9rem;">Initiate land ownership changes</div>
+                    </div>
+                </div>
+                <div>
+                    <p style="color: #718096; margin-bottom: 1rem;">
+                        Start mutation process with automatic consent collection
+                    </p>
+                    <button class="btn btn-success" onclick="openMutationModal()">🔄 New Mutation</button>
+                    <button class="btn" onclick="viewMutationRequests()">📋 View Requests</button>
+                </div>
+            </div>
+
+            <!-- Record Blocking -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background: linear-gradient(135deg, #f56565, #e53e3e);">
+                        🚫
+                    </div>
+                    <div>
+                        <div class="card-title">Record Blocking</div>
+                        <div style="color: #718096; font-size: 0.9rem;">Block land records legally</div>
+                    </div>
+                </div>
+                <div>
+                    <p style="color: #718096; margin-bottom: 1rem;">
+                        Initiate blocking with mandatory justification and alerts
+                    </p>
+                    <button class="btn btn-warning" onclick="openBlockingModal()">🚫 New Blocking</button>
+                    <button class="btn" onclick="viewBlockingRequests()">📋 View Requests</button>
+                </div>
+            </div>
+
+            <!-- Sale/Inheritance Workflows -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background: linear-gradient(135deg, #9f7aea, #805ad5);">
+                        📜
+                    </div>
+                    <div>
+                        <div class="card-title">Sale/Inheritance</div>
+                        <div style="color: #718096; font-size: 0.9rem;">Process transfers & inheritances</div>
+                    </div>
+                </div>
+                <div>
+                    <p style="color: #718096; margin-bottom: 1rem;">
+                        Handle sale deeds and inheritance applications
+                    </p>
+                    <button class="btn btn-success" onclick="openSaleModal()">💰 New Sale</button>
+                    <button class="btn btn-success" onclick="openInheritanceModal()">👨‍👩‍👧 New Inheritance</button>
+                </div>
+            </div>
+
+            <!-- Jurisdiction Land Parcels -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background: linear-gradient(135deg, #38b2ac, #319795);">
+                        🏞️
+                    </div>
+                    <div>
+                        <div class="card-title">Jurisdiction Land Parcels</div>
+                        <div style="color: #718096; font-size: 0.9rem;">View land records in your area</div>
+                    </div>
+                </div>
+                <div class="land-list" id="jurisdiction-lands">
+                    <div class="land-item">
+                        <strong>ULPID: TS-2023-001-001-001</strong>
+                        <span class="status-badge status-active">Active</span>
+                        <p style="margin: 0.5rem 0; color: #718096;">
+                            Owner: Ramesh Kumar<br>
+                            2.5 Acres | Village: Ramapuram
+                        </p>
+                        <button class="btn" onclick="viewLandDetails('TS-2023-001-001-001')">View Details</button>
+                    </div>
+                    <div class="land-item pending">
+                        <strong>ULPID: TS-2023-001-001-002</strong>
+                        <span class="status-badge status-pending">Mutation Pending</span>
+                        <p style="margin: 0.5rem 0; color: #718096;">
+                            Owner: Suresh Reddy<br>
+                            1.8 Acres | Village: Ramapuram
+                        </p>
+                        <button class="btn" onclick="viewLandDetails('TS-2023-001-001-002')">View Details</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Consent Status -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background: linear-gradient(135deg, #ed8936, #dd6b20);">
+                        ✋
+                    </div>
+                    <div>
+                        <div class="card-title">Consent Status</div>
+                        <div style="color: #718096; font-size: 0.9rem;">Track owner/nominee responses</div>
+                    </div>
+                </div>
+                <div id="consent-status">
+                    <div class="request-item">
+                        <strong>Mutation-123</strong>
+                        <p style="margin: 0.5rem 0; color: #718096;">
+                            Land: TS-2023-001-001-002<br>
+                            Owner Consent: ✅ Approved<br>
+                            Nominee Consent: ⏳ Pending
+                        </p>
+                        <span class="status-badge status-pending">Waiting for Nominee</span>
+                    </div>
+                    <div class="request-item">
+                        <strong>Blocking-456</strong>
+                        <p style="margin: 0.5rem 0; color: #718096;">
+                            Land: TS-2023-001-001-001<br>
+                            Owner Consent: ⏳ Pending<br>
+                            Nominee Consent: ⏳ Pending
+                        </p>
+                        <span class="status-badge status-pending">Waiting for Responses</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Risk Advisories -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background: linear-gradient(135deg, #f56565, #e53e3e);">
+                        🤖
+                    </div>
+                    <div>
+                        <div class="card-title">AI Risk Advisories</div>
+                        <div style="color: #718096; font-size: 0.9rem;">View fraud risk analysis</div>
+                    </div>
+                </div>
+                <div id="ai-advisories">
+                    <div class="alert alert-warning">
+                        <strong>⚠️ High Risk Alert</strong><br>
+                        Mutation-123: Unusual frequency detected<br>
+                        Risk Score: 8.5/10<br>
+                        Recommendation: Manual review required
+                    </div>
+                    <div class="alert alert-info">
+                        <strong>ℹ️ Medium Risk</strong><br>
+                        Sale-789: New buyer pattern<br>
+                        Risk Score: 5.2/10<br>
+                        Recommendation: Verify documents
+                    </div>
+                </div>
+            </div>
+
+            <!-- Document Upload -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background: linear-gradient(135deg, #4299e1, #3182ce);">
+                        📄
+                    </div>
+                    <div>
+                        <div class="card-title">Document Upload</div>
+                        <div style="color: #718096; font-size: 0.9rem;">Upload supporting documents</div>
+                    </div>
+                </div>
+                <div>
+                    <div class="file-upload" onclick="document.getElementById('fileInput').click()">
+                        <div style="font-size: 2rem; margin-bottom: 1rem;">📁</div>
+                        <p><strong>Click to upload documents</strong></p>
+                        <p style="color: #718096; font-size: 0.9rem;">or drag and drop files here</p>
+                        <p style="color: #718096; font-size: 0.8rem; margin-top: 0.5rem;">
+                            Supported: PDF, JPG, PNG (Max 10MB)
+                        </p>
+                    </div>
+                    <input type="file" id="fileInput" style="display: none;" multiple accept=".pdf,.jpg,.jpeg,.png">
+                    <div id="uploadedFiles" style="margin-top: 1rem;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Digitization Modal -->
+    <div id="digitizationModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('digitizationModal')">&times;</span>
+            <h2>📋 Land Record Digitization</h2>
+            <form id="digitizationForm">
+                <div class="form-group">
+                    <label for="surveyNumber">Survey Number *</label>
+                    <input type="text" id="surveyNumber" name="surveyNumber" required>
+                </div>
+                <div class="form-group">
+                    <label for="ownerName">Owner Name *</label>
+                    <input type="text" id="ownerName" name="ownerName" required>
+                </div>
+                <div class="form-group">
+                    <label for="ownerAadhaar">Owner Aadhaar Number *</label>
+                    <input type="text" id="ownerAadhaar" name="ownerAadhaar" pattern="[0-9]{12}" required>
+                </div>
+                <div class="form-group">
+                    <label for="landArea">Land Area (Acres) *</label>
+                    <input type="number" id="landArea" name="landArea" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label for="village">Village *</label>
+                    <select id="village" name="village" required>
+                        <option value="">Select Village</option>
+                        <option value="ramapuram">Ramapuram</option>
+                        <option value="sivapuram">Sivapuram</option>
+                        <option value="krishnapuram">Krishnapuram</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="remarks">Remarks</label>
+                    <textarea id="remarks" name="remarks" placeholder="Additional information..."></textarea>
+                </div>
+                <div style="display: flex; gap: 1rem; justify-content: flex-end; margin-top: 2rem;">
+                    <button type="button" class="btn" onclick="closeModal('digitizationModal')">Cancel</button>
+                    <button type="submit" class="btn btn-success">Submit Digitization</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Mutation Modal -->
+    <div id="mutationModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('mutationModal')">&times;</span>
+            <h2>🔄 Mutation Request</h2>
+            <form id="mutationForm">
+                <div class="form-group">
+                    <label for="mutationULPID">Land Parcel (ULPID) *</label>
+                    <input type="text" id="mutationULPID" name="mutationULPID" required>
+                </div>
+                <div class="form-group">
+                    <label for="mutationType">Mutation Type *</label>
+                    <select id="mutationType" name="mutationType" required>
+                        <option value="">Select Type</option>
+                        <option value="SALE">Sale</option>
+                        <option value="INHERITANCE">Inheritance</option>
+                        <option value="GIFT">Gift</option>
+                        <option value="PARTITION">Partition</option>
+                        <option value="COURT_ORDER">Court Order</option>
+                        <option value="NAME_CORRECTION">Name Correction</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="currentOwner">Current Owner *</label>
+                    <input type="text" id="currentOwner" name="currentOwner" required>
+                </div>
+                <div class="form-group">
+                    <label for="proposedOwner">Proposed Owner *</label>
+                    <input type="text" id="proposedOwner" name="proposedOwner" required>
+                </div>
+                <div class="form-group">
+                    <label for="proposedOwnerAadhaar">Proposed Owner Aadhaar *</label>
+                    <input type="text" id="proposedOwnerAadhaar" name="proposedOwnerAadhaar" pattern="[0-9]{12}" required>
+                </div>
+                <div class="form-group">
+                    <label for="mutationReason">Reason for Mutation *</label>
+                    <textarea id="mutationReason" name="mutationReason" required></textarea>
+                </div>
+                <div style="display: flex; gap: 1rem; justify-content: flex-end; margin-top: 2rem;">
+                    <button type="button" class="btn" onclick="closeModal('mutationModal')">Cancel</button>
+                    <button type="submit" class="btn btn-success">Submit Mutation</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Blocking Modal -->
+    <div id="blockingModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('blockingModal')">&times;</span>
+            <h2>🚫 Land Record Blocking</h2>
+            <form id="blockingForm" action="/api/workflows/blocking/" method="POST">
+                <div class="form-group">
+                    <label for="blockingULPID">Land Parcel (ULPID) *</label>
+                    <input type="text" id="blockingULPID" name="ulpid" required placeholder="e.g., TS-2023-001-001-001">
+                </div>
+                <div class="form-group">
+                    <label for="blockingReason">Blocking Reason *</label>
+                    <select id="blockingReason" name="blocking_reason" required>
+                        <option value="">Select Reason</option>
+                        <option value="COURT_CASE">Court Case</option>
+                        <option value="DISPUTE">Land Dispute</option>
+                        <option value="FRAUD_SUSPICION">Fraud Suspicion</option>
+                        <option value="GOVT_ACQUISITION">Government Acquisition</option>
+                        <option value="LEGAL_PROCEEDINGS">Legal Proceedings</option>
+                        <option value="OWNERSHIP_DISPUTE">Ownership Dispute</option>
+                        <option value="OTHER">Other (Specify)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="writtenJustification">Written Justification *</label>
+                    <textarea id="writtenJustification" name="written_justification" required 
+                              placeholder="Detailed justification for blocking this land record..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="legalReference">Legal Reference Number</label>
+                    <input type="text" id="legalReference" name="legal_reference_number" 
+                           placeholder="Court case number, legal document reference, etc.">
+                </div>
+                <div class="form-group">
+                    <label for="courtOrder">Upload Court Order (if applicable)</label>
+                    <input type="file" id="courtOrder" name="court_order" accept=".pdf,.jpg,.jpeg,.png">
+                </div>
+                <div class="form-group">
+                    <label for="disputeDocs">Upload Dispute Documents (if any)</label>
+                    <input type="file" id="disputeDocs" name="dispute_documentation" accept=".pdf,.jpg,.jpeg,.png">
+                </div>
+                <div style="background: #fff3cd; border: 1px solid #ffeaa7; border-radius: 8px; padding: 1rem; margin: 1rem 0;">
+                    <p style="margin: 0; color: #856404; font-size: 0.9rem;">
+                        <strong>⚠️ Important:</strong> Blocking will automatically send alerts to the land owner, nominee, and Tahsildar. 
+                        This action cannot be undone without proper approval.
+                    </p>
+                </div>
+                <div style="display: flex; gap: 1rem; justify-content: flex-end; margin-top: 2rem;">
+                    <button type="button" class="btn" onclick="closeModal('blockingModal')">Cancel</button>
+                    <button type="submit" class="btn btn-warning">🚫 Submit Blocking Request</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Sale Modal -->
+    <div id="saleModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('saleModal')">&times;</span>
+            <h2>🤝 Sale Request</h2>
+            <form id="saleForm">
+                <div class="form-group">
+                    <label for="saleULPID">Land Parcel (ULPID) *</label>
+                    <input type="text" id="saleULPID" name="ulpid" required>
+                </div>
+                <div class="form-group">
+                    <label for="buyerName">Buyer Name *</label>
+                    <input type="text" id="buyerName" name="buyer_name" required>
+                </div>
+                <div class="form-group">
+                    <label for="buyerMobile">Buyer Mobile *</label>
+                    <input type="tel" id="buyerMobile" name="buyer_mobile" pattern="[0-9]{10}" required>
+                </div>
+                <div class="form-group">
+                    <label for="saleAmount">Sale Amount (₹) *</label>
+                    <input type="number" id="saleAmount" name="sale_amount" required>
+                </div>
+                <div class="form-group">
+                    <label for="saleDocument">Sale Deed Document *</label>
+                    <input type="file" id="saleDocument" name="document" accept=".pdf,.jpg,.jpeg,.png" required>
+                </div>
+                <div style="display: flex; gap: 1rem; justify-content: flex-end; margin-top: 2rem;">
+                    <button type="button" class="btn" onclick="closeModal('saleModal')">Cancel</button>
+                    <button type="button" class="btn btn-success" onclick="submitSale()">Submit Sale</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Inheritance Modal -->
+    <div id="inheritanceModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('inheritanceModal')">&times;</span>
+            <h2>👥 Inheritance Request</h2>
+            <form id="inheritanceForm">
+                <div class="form-group">
+                    <label for="inheritanceULPID">Land Parcel (ULPID) *</label>
+                    <input type="text" id="inheritanceULPID" name="ulpid" required>
+                </div>
+                <div class="form-group">
+                    <label for="heirName">Heir Name *</label>
+                    <input type="text" id="heirName" name="heir_name" required>
+                </div>
+                <div class="form-group">
+                    <label for="heirMobile">Heir Mobile *</label>
+                    <input type="tel" id="heirMobile" name="heir_mobile" pattern="[0-9]{10}" required>
+                </div>
+                <div class="form-group">
+                    <label for="relationship">Relationship *</label>
+                    <input type="text" id="relationship" name="relationship" required>
+                </div>
+                <div class="form-group">
+                    <label for="inheritanceDocument">Inheritance Document *</label>
+                    <input type="file" id="inheritanceDocument" name="document" accept=".pdf,.jpg,.jpeg,.png" required>
+                </div>
+                <div class="form-group">
+                    <label for="deathCertificate">Death Certificate</label>
+                    <input type="file" id="deathCertificate" name="death_certificate" accept=".pdf,.jpg,.jpeg,.png">
+                </div>
+                <div style="display: flex; gap: 1rem; justify-content: flex-end; margin-top: 2rem;">
+                    <button type="button" class="btn" onclick="closeModal('inheritanceModal')">Cancel</button>
+                    <button type="button" class="btn btn-success" onclick="submitInheritance()">Submit Inheritance</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Land Details Modal -->
+    <div id="landDetailsModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('landDetailsModal')">&times;</span>
+            <h2>🔍 Land Details</h2>
+            <form id="landDetailsForm">
+                <div class="form-group">
+                    <label for="landDetailsUlpid">Land Parcel (ULPID) *</label>
+                    <input type="text" id="landDetailsUlpid" name="ulpid" required>
+                </div>
+            </form>
+            <div id="landDetailsResult"></div>
+            <div style="display: flex; gap: 1rem; justify-content: flex-end; margin-top: 2rem;">
+                <button type="button" class="btn" onclick="closeModal('landDetailsModal')">Close</button>
+                <button type="button" class="btn btn-primary" onclick="getLandDetails()">View Details</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Consent Status Modal -->
+    <div id="consentStatusModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('consentStatusModal')">&times;</span>
+            <h2>📊 Consent Status</h2>
+            <form id="consentStatusForm">
+                <div class="form-group">
+                    <label for="consentStatusUlpid">Land Parcel (ULPID) *</label>
+                    <input type="text" id="consentStatusUlpid" name="ulpid" required>
+                </div>
+            </form>
+            <div id="consentStatusResult"></div>
+            <div style="display: flex; gap: 1rem; justify-content: flex-end; margin-top: 2rem;">
+                <button type="button" class="btn" onclick="closeModal('consentStatusModal')">Close</button>
+                <button type="button" class="btn btn-primary" onclick="getConsentStatus()">Check Status</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- OTP Modal -->
+    <div id="otpModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('otpModal')">&times;</span>
+            <h2>📱 OTP Registration</h2>
+            <form id="otpForm">
+                <div class="form-group">
+                    <label for="otpMobile">Mobile Number *</label>
+                    <input type="tel" id="otpMobile" name="mobile_number" pattern="[0-9]{10}" required>
+                </div>
+                <div class="form-group">
+                    <label for="userType">User Type *</label>
+                    <select id="userType" name="user_type" required>
+                        <option value="OWNER">Owner</option>
+                        <option value="NOMINEE">Nominee</option>
+                        <option value="TAHSILDAR">Tahsildar</option>
+                    </select>
+                </div>
+                <div style="display: flex; gap: 1rem; justify-content: flex-end; margin-top: 2rem;">
+                    <button type="button" class="btn" onclick="closeModal('otpModal')">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="sendOTP()">Send OTP</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // DEBUG: Log when script loads
+        console.log('🚀 VRO Interface Script Loaded');
+        
+        // Modal management
+        function openModal(modalId) {
+            console.log('🪟 Opening modal:', modalId);
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.style.display = 'block';
+                console.log('✅ Modal opened successfully');
+            } else {
+                console.error('❌ Modal not found:', modalId);
+            }
+        }
+
+        function closeModal(modalId) {
+            console.log('🔒 Closing modal:', modalId);
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.style.display = 'none';
+                console.log('✅ Modal closed successfully');
+            } else {
+                console.error('❌ Modal not found:', modalId);
+            }
+        }
+
+        function openDigitizationModal() {
+            console.log('📄 Opening digitization modal');
+            openModal('digitizationModal');
+        }
+
+        function openMutationModal() {
+            console.log('🔄 Opening mutation modal');
+            openModal('mutationModal');
+        }
+
+        function openBlockingModal() {
+            console.log('🚫 Opening blocking modal');
+            openModal('blockingModal');
+        }
+
+        function openSaleModal() {
+            console.log('💰 Opening sale modal');
+            openModal('saleModal');
+        }
+
+        function openInheritanceModal() {
+            console.log('👥 Opening inheritance modal');
+            openModal('inheritanceModal');
+        }
+
+        function viewLandDetails(ulpid) {
+            console.log('🔍 Viewing land details for:', ulpid);
+            // Set ULPID in form and open modal
+            document.getElementById('landDetailsUlpid').value = ulpid;
+            openModal('landDetailsModal');
+        }
+
+        function viewDigitizationRequests() {
+            console.log('📋 Viewing digitization requests');
+            window.location.href = '/api/workflows/digitization/';
+        }
+
+        function viewMutationRequests() {
+            console.log('📋 Viewing mutation requests');
+            window.location.href = '/api/workflows/mutation/';
+        }
+
+        function viewBlockingRequests() {
+            console.log('📋 Viewing blocking requests');
+            window.location.href = '/api/workflows/blocking/';
+        }
+
+        function openConsentStatusModal() {
+            console.log('✅ Opening consent status modal');
+            openModal('consentStatusModal');
+        }
+
+        function openOTPModal() {
+            console.log('📱 Opening OTP modal');
+            openModal('otpModal');
+        }
+
+        // CSRF Cookie Helper Function - MUST be defined before use
+        function getCookie(name) {
+            console.log('🍪 Getting cookie:', name);
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            console.log('🍪 Cookie result:', cookieValue ? 'FOUND' : 'NOT FOUND');
+            return cookieValue;
+        }
+
+        function runAIRiskAnalysis() {
+            console.log('🤖 Running AI Risk Analysis');
+            const ulpid = prompt('Enter ULPID for AI Risk Analysis:');
+            if (ulpid) {
+                console.log('🤖 Analyzing ULPID:', ulpid);
+                fetch('/api/workflows/ai-risk-analysis/', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': getCookie('csrftoken'),
+                        'Content-Type': 'application/x-www-form-urlencoded'
+                    },
+                    body: `ulpid=${ulpid}`
+                })
+                .then(response => {
+                    console.log('🤖 AI Analysis response:', response.status);
+                    return response.json();
+                })
+                .then(data => {
+                    console.log('🤖 AI Analysis data:', data);
+                    if (data.success) {
+                        alert(`AI Risk Analysis Complete! Risk Score: ${data.risk_score}/10 - ${data.risk_reason}`);
+                    } else {
+                        alert(`Error: ${data.error}`);
+                    }
+                })
+                .catch(error => {
+                    console.error('🤖 AI Analysis error:', error);
+                    alert(`Error: ${error}`);
+                });
+            }
+        }
+
+        // Form submissions - Updated with comprehensive APIs
+        document.getElementById('digitizationForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            
+            try {
+                const response = await fetch('/api/workflows/digitization/', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': getCookie('csrftoken')
+                    },
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert(`Digitization request created! ULPID: ${data.ulpid}`);
+                    closeModal('digitizationModal');
+                    this.reset();
+                } else {
+                    alert(`Error: ${data.error}`);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert(`Error: ${error}`);
+            }
+        });
+
+        document.getElementById('mutationForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            
+            try {
+                const response = await fetch('/api/workflows/mutation/', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': getCookie('csrftoken')
+                    },
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert(`Mutation request created! Consent required from owner and nominee`);
+                    closeModal('mutationModal');
+                    this.reset();
+                } else {
+                    alert(`Error: ${data.error}`);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert(`Error: ${error}`);
+            }
+        });
+
+        document.getElementById('blockingForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            
+            try {
+                const response = await fetch('/api/workflows/blocking/', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': getCookie('csrftoken')
+                    },
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert(`Blocking request created! Approval required from owner and nominee`);
+                    closeModal('blockingModal');
+                    this.reset();
+                } else {
+                    alert(`Error: ${data.error}`);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert(`Error: ${error}`);
+            }
+        });
+
+        // Additional form submission functions
+        function submitSale() {
+            const form = document.getElementById('saleForm');
+            const formData = new FormData(form);
+            
+            fetch('/api/workflows/sale/', {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(`Sale request created! Consent required from owner and nominee`);
+                    closeModal('saleModal');
+                    form.reset();
+                } else {
+                    alert(`Error: ${data.error}`);
+                }
+            })
+            .catch(error => {
+                alert(`Error: ${error}`);
+            });
+        }
+
+        function submitInheritance() {
+            const form = document.getElementById('inheritanceForm');
+            const formData = new FormData(form);
+            
+            fetch('/api/workflows/inheritance/', {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(`Inheritance request created! Consent required from owner and nominee`);
+                    closeModal('inheritanceModal');
+                    form.reset();
+                } else {
+                    alert(`Error: ${data.error}`);
+                }
+            })
+            .catch(error => {
+                alert(`Error: ${error}`);
+            });
+        }
+
+        function getLandDetails() {
+            const form = document.getElementById('landDetailsForm');
+            const formData = new FormData(form);
+            const ulpid = formData.get('ulpid');
+            
+            fetch(`/api/workflows/land-details/${ulpid}/`, {
+                method: 'GET'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const details = data.land_details;
+                    const resultDiv = document.getElementById('landDetailsResult');
+                    resultDiv.innerHTML = `
+                        <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin-top: 10px;">
+                            <h6>Land Details - ULPID: ${details.ulpid}</h6>
+                            <p><strong>Owner:</strong> ${details.owner.name} (${details.owner.mobile})</p>
+                            <p><strong>Location:</strong> ${details.village}, ${details.mandal}, ${details.district}</p>
+                            <p><strong>Area:</strong> ${details.area_acres} acres</p>
+                            <p><strong>Status:</strong> ${details.status}</p>
+                            <p><small style="color: #6c757d;">Access alerts sent to owner and nominee</small></p>
+                        </div>
+                    `;
+                } else {
+                    alert(`Error: ${data.error}`);
+                }
+            })
+            .catch(error => {
+                alert(`Error: ${error}`);
+            });
+        }
+
+        function getConsentStatus() {
+            const form = document.getElementById('consentStatusForm');
+            const formData = new FormData(form);
+            const ulpid = formData.get('ulpid');
+            
+            fetch(`/api/workflows/consent-status/${ulpid}/`, {
+                method: 'GET'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const status = data.consent_status;
+                    const resultDiv = document.getElementById('consentStatusResult');
+                    resultDiv.innerHTML = `
+                        <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin-top: 10px;">
+                            <h6>Consent Status - ULPID: ${ulpid}</h6>
+                            <p><strong>Owner Consent:</strong> <span style="color: ${status.owner_consent === 'APPROVED' ? 'green' : 'orange'}">${status.owner_consent}</span></p>
+                            <p><strong>Nominee Consent:</strong> <span style="color: ${status.nominee_consent === 'APPROVED' ? 'green' : 'orange'}">${status.nominee_consent}</span></p>
+                            <p><strong>Status:</strong> ${status.status}</p>
+                            ${status.created_date ? `<p><small style="color: #6c757d;">Created: ${status.created_date}</small></p>` : ''}
+                        </div>
+                    `;
+                } else {
+                    alert(`Error: ${data.error}`);
+                }
+            })
+            .catch(error => {
+                alert(`Error: ${error}`);
+            });
+        }
+
+        function sendOTP() {
+            const form = document.getElementById('otpForm');
+            const formData = new FormData(form);
+            
+            fetch('/api/workflows/otp-verification/', {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(`OTP sent to ${formData.get('mobile_number')}. Demo OTP: ${data.otp}`);
+                    closeModal('otpModal');
+                    form.reset();
+                } else {
+                    alert(`Error: ${data.error}`);
+                }
+            })
+            .catch(error => {
+                alert(`Error: ${error}`);
+            });
+        });
+
+        document.getElementById('mutationForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            
+            try {
+                const response = await fetch('/api/workflows/mutation/', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': getCookie('csrftoken')
+                    },
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert(`Mutation request created! Consent required from owner and nominee`);
+                    closeModal('mutationModal');
+                    this.reset();
+                } else {
+                    alert(`Error: ${data.error}`);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert(`Error: ${error}`);
+            }
+        });
+
+        document.getElementById('blockingForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            
+            // Add CSRF token
+            const csrfToken = getCookie('csrftoken');
+            if (csrfToken) {
+                formData.append('csrfmiddlewaretoken', csrfToken);
+            }
+            
+            try {
+                const response = await fetch('/api/workflows/blocking/', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': csrfToken
+                    },
+                    body: formData  // Use FormData for file uploads
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert(`Blocking request created! Approval required from owner and nominee`);
+                    closeModal('blockingModal');
+                    this.reset();
+                } else {
+                    alert(`Error: ${data.error}`);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Network error: ' + error.message);
+            }
+        });
+
+        // File upload handling
+        const fileInput = document.getElementById('fileInput');
+        const fileUpload = document.querySelector('.file-upload');
+        const uploadedFiles = document.getElementById('uploadedFiles');
+
+        fileInput.addEventListener('change', handleFileUpload);
+
+        function handleFileUpload(e) {
+            const files = Array.from(e.target.files);
+            displayUploadedFiles(files);
+        }
+
+        function displayUploadedFiles(files) {
+            uploadedFiles.innerHTML = '<h4>Uploaded Files:</h4>';
+            files.forEach(file => {
+                const fileDiv = document.createElement('div');
+                fileDiv.style.cssText = 'background: #f7fafc; padding: 0.5rem; margin: 0.5rem 0; border-radius: 4px; display: flex; justify-content: space-between; align-items: center;';
+                fileDiv.innerHTML = `
+                    <span>📄 ${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)</span>
+                    <button class="btn" style="padding: 0.25rem 0.5rem; font-size: 0.8rem;" onclick="this.parentElement.remove()">Remove</button>
+                `;
+                uploadedFiles.appendChild(fileDiv);
+            });
+        }
+
+        // Drag and drop
+        fileUpload.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            fileUpload.classList.add('dragover');
+        });
+
+        fileUpload.addEventListener('dragleave', () => {
+            fileUpload.classList.remove('dragover');
+        });
+
+        fileUpload.addEventListener('drop', (e) => {
+            e.preventDefault();
+            fileUpload.classList.remove('dragover');
+            const files = Array.from(e.dataTransfer.files);
+            displayUploadedFiles(files);
+        });
+
+        // Load VRO data
+        async function loadVROData() {
+            try {
+                // Load jurisdiction lands
+                const landResponse = await fetch('/api/workflows/vro/jurisdiction-lands/', {
+                    headers: {
+                        'Authorization': 'Bearer YOUR_API_KEY'
+                    }
+                });
+                const landData = await landResponse.json();
+                
+                // Load consent status
+                const consentResponse = await fetch('/api/workflows/consent/status/', {
+                    headers: {
+                        'Authorization': 'Bearer YOUR_API_KEY'
+                    }
+                });
+                const consentData = await consentResponse.json();
+                
+                // Load AI advisories
+                const aiResponse = await fetch('/api/workflows/ai-risk/advisories/');
+                const aiData = await aiResponse.json();
+                
+                // Update UI with real data
+                updateJurisdictionLands(landData);
+                updateConsentStatus(consentData);
+                updateAIAdvisories(aiData);
+                
+            } catch (error) {
+                console.error('Error loading VRO data:', error);
+            }
+        }
+
+        function updateJurisdictionLands(data) {
+            // Update with real data from API
+        }
+
+        function updateConsentStatus(data) {
+            // Update with real data from API
+        }
+
+        function updateAIAdvisories(data) {
+            // Update with real data from API
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('📄 DOM Content Loaded - VRO Interface Ready');
+            
+            // Test that all functions are available
+            console.log('🔍 Checking function availability:');
+            const functions = [
+                'openModal', 'closeModal', 'openDigitizationModal', 'openMutationModal',
+                'openBlockingModal', 'openSaleModal', 'openInheritanceModal', 'viewLandDetails',
+                'viewDigitizationRequests', 'viewMutationRequests', 'viewBlockingRequests',
+                'openConsentStatusModal', 'openOTPModal', 'getCookie', 'runAIRiskAnalysis'
+            ];
+            
+            functions.forEach(funcName => {
+                if (typeof window[funcName] === 'function') {
+                    console.log('✅ Function available:', funcName);
+                } else {
+                    console.error('❌ Function missing:', funcName);
+                }
+            });
+            
+            // Check if modal elements exist
+            console.log('🔍 Checking modal elements:');
+            const modals = ['digitizationModal', 'mutationModal', 'blockingModal', 'saleModal', 'inheritanceModal'];
+            modals.forEach(modalId => {
+                const modal = document.getElementById(modalId);
+                if (modal) {
+                    console.log('✅ Modal exists:', modalId);
+                } else {
+                    console.error('❌ Modal missing:', modalId);
+                }
+            });
+            
+            // Check if buttons have onclick handlers
+            console.log('🔍 Checking button handlers:');
+            const buttons = document.querySelectorAll('[onclick]');
+            console.log('🔘 Found', buttons.length, 'buttons with onclick handlers');
+            
+            // Add global error handler
+            window.onerror = function(message, source, lineno, colno, error) {
+                console.error('❌ JAVASCRIPT ERROR:', message, 'at', source + ':' + lineno);
+                return true;
+            };
+            
+            console.log('🎯 VRO Interface initialization complete!');
+            
+            loadVROData();
+            setInterval(loadVROData, 30000); // Refresh every 30 seconds
+        });
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>

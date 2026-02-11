@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>VRO Jurisdiction Land Parcels - ILRS</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f5f5f5; padding: 20px; }
+        h1 { color: #333; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; background: #fff; }
+        th, td { padding: 8px 10px; border: 1px solid #ddd; font-size: 14px; }
+        th { background: #f0f0f0; text-align: left; }
+        a.btn { display: inline-block; padding: 6px 10px; background: #007bff; color: #fff; text-decoration: none; border-radius: 4px; font-size: 13px; }
+        a.btn:hover { background: #0056b3; }
+        .note { margin-top: 10px; color: #555; font-size: 13px; }
+    </style>
+</head>
+<body>
+    <h1>VRO Jurisdiction Land Parcels</h1>
+    <p class="note">
+        Any access to a parcel from this screen has already triggered SMS alerts to the owner (8341590704)
+        and nominee (7093211385) as per ILRS global alert rule.
+    </p>
+    <table>
+        <thead>
+            <tr>
+                <th>ULPID</th>
+                <th>Owner</th>
+                <th>Village</th>
+                <th>Area (acres)</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for parcel in land_parcels %}
+            <tr>
+                <td>{{ parcel.ulpid }}</td>
+                <td>{{ parcel.current_owner.get_full_name }}</td>
+                <td>{{ parcel.survey_number.village.name }}</td>
+                <td>{{ parcel.area_acres }}</td>
+                <td>{{ parcel.status }}</td>
+                <td>
+                    <a class="btn" href="{% url 'vro_land_detail' parcel.ulpid %}">View Details</a>
+                </td>
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="6">No parcels found in your jurisdiction.</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>
+

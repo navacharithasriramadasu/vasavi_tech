@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tahsildar Dashboard - ILRS</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo h1 {
+            font-size: 1.5rem;
+            color: #4a5568;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: #f7fafc;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .card-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #4299e1, #3182ce);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            margin: 0.25rem;
+        }
+
+        .btn:hover {
+            background: linear-gradient(135deg, #3182ce, #2c5282);
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #48bb78, #38a169);
+        }
+
+        .btn-success:hover {
+            background: linear-gradient(135deg, #38a169, #2f855a);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #f56565, #e53e3e);
+        }
+
+        .btn-danger:hover {
+            background: linear-gradient(135deg, #e53e3e, #c53030);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #ed8936, #dd6b20);
+        }
+
+        .btn-warning:hover {
+            background: linear-gradient(135deg, #dd6b20, #c05621);
+        }
+
+        .request-item {
+            background: #f7fafc;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 8px;
+            border-left: 4px solid #ed8936;
+        }
+
+        .request-item.high-priority {
+            border-left-color: #f56565;
+            background: #fff5f5;
+        }
+
+        .request-item.approved {
+            border-left-color: #48bb78;
+        }
+
+        .request-item.rejected {
+            border-left-color: #f56565;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
+        }
+
+        .status-pending {
+            background: #fefcbf;
+            color: #744210;
+        }
+
+        .status-approved {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .status-rejected {
+            background: #fed7d7;
+            color: #c53030;
+        }
+
+        .alert {
+            background: #fed7d7;
+            border: 1px solid #feb2b2;
+            color: #c53030;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .alert-info {
+            background: #bee3f8;
+            border-color: #90cdf4;
+            color: #2c5282;
+        }
+
+        .alert-success {
+            background: #c6f6d5;
+            border-color: #9ae6b4;
+            color: #22543d;
+        }
+
+        .alert-warning {
+            background: #fefcbf;
+            border-color: #f6e05e;
+            color: #744210;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 2rem;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 700px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: black;
+        }
+
+        .consent-summary {
+            background: #f7fafc;
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+        }
+
+        .consent-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .consent-item:last-child {
+            border-bottom: none;
+        }
+
+        .ai-risk-summary {
+            background: #fff5f5;
+            border: 1px solid #fed7d7;
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+        }
+
+        .risk-score {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .risk-meter {
+            flex: 1;
+            height: 20px;
+            background: #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .risk-fill {
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+
+        .risk-low { background: #48bb78; }
+        .risk-medium { background: #ed8936; }
+        .risk-high { background: #f56565; }
+
+        .document-analysis {
+            background: #f7fafc;
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 1rem;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <span style="font-size: 2rem;">🏛️</span>
+                <h1>Tahsildar Dashboard - ILRS</h1>
+            </div>
+            <div class="user-info">
+                <span>👤 {{ user.get_full_name|default:"Tahsildar" }}</span>
+                <span>🆔 {{ user.employee_id|default:"ID-XXX" }}</span>
+                <span>📍 {{ user.jurisdiction_code|default:"Taluk" }}</span>
+                <a href="/logout/" class="btn">Logout</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Alert Section -->
+        <div class="alert alert-info">
+            <strong>⚖️ Tahsildar Authority:</strong> You can verify digitized records and approve/reject mutations 
+            after reviewing owner/nominee consent and AI advisories. All decisions are legally recorded.
+        </div>
+
+        <!-- Dashboard Grid -->
+        <div class="dashboard-grid">
+            <!-- Digitization Verification -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background: linear-gradient(135deg, #48bb78, #38a169);">
+                        ✅
+                    </div>
+                    <div>
+                        <div class="card-title">Digitization Verification</div>
+                        <div style="color: #718096; font-size: 0.9rem;">Verify VRO digitized records</div>
+                    </div>
+                </div>
+                <div id="digitization-requests">
+                    <div class="request-item high-priority">
+                        <strong>🚨 URGENT: Digitization-123</strong>
+                        <span class="status-badge status-pending">Pending Verification</span>
+                        <p style="margin: 0.5rem 0; color: #718096;">
+                            Land: TS-2023-001-001-003<br>
+                            VRO: Ramesh Kumar (ID-212)<br>
+                            Submitted: 2 hours ago
+                        </p>
+                        <button class="btn btn-success" onclick="verifyDigitization('digitization-123')">🔍 Verify</button>
+                        <button class="btn btn-danger" onclick="rejectDigitization('digitization-123')">❌ Reject</button>
+                    </div>
+                    <div class="request-item">
+                        <strong>Digitization-124</strong>
+                        <span class="status-badge status-pending">Pending Verification</span>
+                        <p style="margin: 0.5rem 0; color: #718096;">
+                            Land: TS-2023-001-001-004<br>
+                            VRO: Suresh Reddy (ID-213)<br>
+                            Submitted: 1 day ago
+                        </p>
+                        <button class="btn btn-success" onclick="verifyDigitization('digitization-124')">🔍 Verify</button>
+                        <button class="btn btn-danger" onclick="rejectDigitization('digitization-124')">❌ Reject</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mutation Approval -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background: linear-gradient(135deg, #4299e1, #3182ce);">
+                        ⚖️
+                    </div>
+                    <div>
+                        <div class="card-title">Mutation Approval</div>
+                        <div style="color: #718096; font-size: 0.9rem;">Review and approve mutations</div>
+                    </div>
+                </div>
+                <div id="mutation-requests">
+                    <div class="request-item">
+                        <strong>Mutation-456</strong>
+                        <span class="status-badge status-pending">Awaiting Approval</span>
+                        <p style="margin: 0.5rem 0; color: #718096;">
+                            Land: TS-2023-001-001-002<br>
+                            Type: Sale Transfer<br>
+                            VRO: Ramesh Kumar (ID-212)
+                        </p>
+                        <button class="btn btn-success" onclick="reviewMutation('mutation-456')">📋 Review & Approve</button>
+                        <button class="btn btn-danger" onclick="rejectMutation('mutation-456')">❌ Reject</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Consent Review -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background: linear-gradient(135deg, #ed8936, #dd6b20);">
+                        ✋
+                    </div>
+                    <div>
+                        <div class="card-title">Consent Review</div>
+                        <div style="color: #718096; font-size: 0.9rem;">Owner & Nominee consent status</div>
+                    </div>
+                </div>
+                <div id="consent-review">
+                    <div class="consent-summary">
+                        <h4>Mutation-456 Consent Status</h4>
+                        <div class="consent-item">
+                            <span>👤 Owner Consent:</span>
+                            <span style="color: #48bb78; font-weight: bold;">✅ Approved (SMS)</span>
+                        </div>
+                        <div class="consent-item">
+                            <span>👥 Nominee Consent:</span>
+                            <span style="color: #48bb78; font-weight: bold;">✅ Approved (IVR)</span>
+                        </div>
+                        <div class="consent-item">
+                            <span>📅 Consent Date:</span>
+                            <span>2024-01-15 14:30:00</span>
+                        </div>
+                        <div class="consent-item">
+                            <span>📱 Consent Method:</span>
+                            <span>Web + SMS + IVR</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Risk Reports -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background: linear-gradient(135deg, #f56565, #e53e3e);">
+                        🤖
+                    </div>
+                    <div>
+                        <div class="card-title">AI Risk Reports</div>
+                        <div style="color: #718096; font-size: 0.9rem;">Fraud risk analysis (Advisory)</div>
+                    </div>
+                </div>
+                <div id="ai-reports">
+                    <div class="ai-risk-summary">
+                        <h4>Mutation-456 Risk Analysis</h4>
+                        <div class="risk-score">
+                            <span>Risk Score:</span>
+                            <div class="risk-meter">
+                                <div class="risk-fill risk-medium" style="width: 35%;"></div>
+                            </div>
+                            <span style="font-weight: bold; color: #ed8936;">3.5/10</span>
+                        </div>
+                        <div style="margin-bottom: 1rem;">
+                            <strong>🔍 Risk Factors:</strong>
+                            <ul style="margin: 0.5rem 0; padding-left: 1.5rem; color: #718096;">
+                                <li>Normal transaction pattern</li>
+                                <li>Valid document verification</li>
+                                <li>No unusual frequency detected</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <strong>💡 AI Recommendation:</strong>
+                            <p style="margin: 0.5rem 0; color: #718096;">Proceed with standard verification. No red flags detected.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Document Analysis -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background: linear-gradient(135deg, #9f7aea, #805ad5);">
+                        📄
+                    </div>
+                    <div>
+                        <div class="card-title">Document Analysis</div>
+                        <div style="color: #718096; font-size: 0.9rem;">OCR & ML verification results</div>
+                    </div>
+                </div>
+                <div id="document-analysis">
+                    <div class="document-analysis">
+                        <h4>Document Verification Results</h4>
+                        <div style="margin-bottom: 1rem;">
+                            <strong>📋 Sale Deed Analysis:</strong>
+                            <div style="background: #f7fafc; padding: 0.5rem; margin: 0.5rem 0; border-radius: 4px;">
+                                ✅ OCR Text: 98% Match<br>
+                                ✅ Signature Verification: Passed<br>
+                                ✅ Stamp Paper: Valid<br>
+                                ✅ Registration Number: Verified
+                            </div>
+                        </div>
+                        <div>
+                            <strong>🆔 Identity Documents:</strong>
+                            <div style="background: #f7fafc; padding: 0.5rem; margin: 0.5rem 0; border-radius: 4px;">
+                                ✅ Buyer Aadhaar: Valid<br>
+                                ✅ Seller Aadhaar: Valid<br>
+                                ✅ Photo Match: 95% Confidence
+                            </div>
+                        </div>
+                        <div style="margin-top: 1rem;">
+                            <span style="color: #48bb78; font-weight: bold;">✅ Overall Document Authenticity: High</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Legal Remarks -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background: linear-gradient(135deg, #38b2ac, #319795);">
+                        📝
+                    </div>
+                    <div>
+                        <div class="card-title">Legal Remarks</div>
+                        <div style="color: #718096; font-size: 0.9rem;">Record legal observations</div>
+                    </div>
+                </div>
+                <div>
+                    <div class="form-group">
+                        <label for="legalRemarks">Legal Remarks for Mutation-456:</label>
+                        <textarea id="legalRemarks" placeholder="Enter your legal observations and remarks..."></textarea>
+                    </div>
+                    <div style="display: flex; gap: 1rem;">
+                        <button class="btn btn-success" onclick="approveWithRemarks()">✅ Approve with Remarks</button>
+                        <button class="btn btn-danger" onclick="rejectWithRemarks()">❌ Reject with Remarks</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Approval History -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background: linear-gradient(135deg, #718096, #4a5568);">
+                        📊
+                    </div>
+                    <div>
+                        <div class="card-title">Approval History</div>
+                        <div style="color: #718096; font-size: 0.9rem;">Your recent decisions</div>
+                    </div>
+                </div>
+                <div id="approval-history">
+                    <div style="background: #f7fafc; padding: 1rem; margin-bottom: 1rem; border-radius: 8px;">
+                        <strong>2024-01-14</strong> - Mutation-123<br>
+                        <span style="color: #48bb78;">✅ Approved</span><br>
+                        <span style="color: #718096;">Remarks: All documents verified, consent obtained</span>
+                    </div>
+                    <div style="background: #f7fafc; padding: 1rem; margin-bottom: 1rem; border-radius: 8px;">
+                        <strong>2024-01-13</strong> - Digitization-122<br>
+                        <span style="color: #48bb78;">✅ Verified</span><br>
+                        <span style="color: #718096;">Remarks: Survey details match physical records</span>
+                    </div>
+                    <div style="background: #f7fafc; padding: 1rem; margin-bottom: 1rem; border-radius: 8px;">
+                        <strong>2024-01-12</strong> - Mutation-121<br>
+                        <span style="color: #f56565;">❌ Rejected</span><br>
+                        <span style="color: #718096;">Remarks: Missing nominee consent</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mutation Review Modal -->
+    <div id="mutationModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('mutationModal')">&times;</span>
+            <h2>📋 Mutation Review - Mutation-456</h2>
+            
+            <div class="consent-summary">
+                <h4>📋 Request Details</h4>
+                <div class="consent-item">
+                    <span>Land Parcel:</span>
+                    <span>TS-2023-001-001-002</span>
+                </div>
+                <div class="consent-item">
+                    <span>Mutation Type:</span>
+                    <span>Sale Transfer</span>
+                </div>
+                <div class="consent-item">
+                    <span>Current Owner:</span>
+                    <span>Ramesh Kumar</span>
+                </div>
+                <div class="consent-item">
+                    <span>Proposed Owner:</span>
+                    <span>Suresh Reddy</span>
+                </div>
+                <div class="consent-item">
+                    <span>Initiated By:</span>
+                    <span>VRO-Ramesh (ID-212)</span>
+                </div>
+            </div>
+
+            <div class="consent-summary">
+                <h4>✋ Consent Status</h4>
+                <div class="consent-item">
+                    <span>👤 Owner Consent:</span>
+                    <span style="color: #48bb78; font-weight: bold;">✅ Approved (SMS)</span>
+                </div>
+                <div class="consent-item">
+                    <span>👥 Nominee Consent:</span>
+                    <span style="color: #48bb78; font-weight: bold;">✅ Approved (IVR)</span>
+                </div>
+            </div>
+
+            <div class="ai-risk-summary">
+                <h4>🤖 AI Risk Analysis</h4>
+                <div class="risk-score">
+                    <span>Risk Score:</span>
+                    <div class="risk-meter">
+                        <div class="risk-fill risk-medium" style="width: 35%;"></div>
+                    </div>
+                    <span style="font-weight: bold; color: #ed8936;">3.5/10</span>
+                </div>
+                <p style="color: #718096;">Normal transaction pattern. No red flags detected.</p>
+            </div>
+
+            <div class="document-analysis">
+                <h4>📄 Document Verification</h4>
+                <p style="color: #48bb78; font-weight: bold;">✅ All documents verified successfully</p>
+                <ul style="color: #718096; padding-left: 1.5rem;">
+                    <li>Sale deed OCR: 98% match</li>
+                    <li>Signatures verified</li>
+                    <li>Identity documents valid</li>
+                </ul>
+            </div>
+
+            <div class="form-group">
+                <label for="approvalRemarks">Legal Remarks:</label>
+                <textarea id="approvalRemarks" placeholder="Enter your legal observations..."></textarea>
+            </div>
+
+            <div style="display: flex; gap: 1rem; justify-content: flex-end; margin-top: 2rem;">
+                <button type="button" class="btn" onclick="closeModal('mutationModal')">Cancel</button>
+                <button type="button" class="btn btn-danger" onclick="rejectMutationConfirm()">❌ Reject</button>
+                <button type="button" class="btn btn-success" onclick="approveMutationConfirm()">✅ Approve</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Modal management
+        function openModal(modalId) {
+            document.getElementById(modalId).style.display = 'block';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        function reviewMutation(mutationId) {
+            openModal('mutationModal');
+        }
+
+        function verifyDigitization(digitizationId) {
+            if (confirm('Are you sure you want to verify this digitization request?')) {
+                alert('Digitization verified successfully!');
+                // TODO: API call to verify
+            }
+        }
+
+        function rejectDigitization(digitizationId) {
+            const reason = prompt('Please enter rejection reason:');
+            if (reason) {
+                alert('Digitization rejected with reason: ' + reason);
+                // TODO: API call to reject
+            }
+        }
+
+        function approveMutationConfirm() {
+            const remarks = document.getElementById('approvalRemarks').value;
+            if (!remarks) {
+                alert('Please enter legal remarks before approving.');
+                return;
+            }
+            
+            if (confirm('Are you sure you want to approve this mutation? This action cannot be undone.')) {
+                alert('Mutation approved successfully!');
+                closeModal('mutationModal');
+                // TODO: API call to approve
+            }
+        }
+
+        function rejectMutationConfirm() {
+            const remarks = document.getElementById('approvalRemarks').value;
+            if (!remarks) {
+                alert('Please enter rejection reason before rejecting.');
+                return;
+            }
+            
+            if (confirm('Are you sure you want to reject this mutation? This action cannot be undone.')) {
+                alert('Mutation rejected successfully!');
+                closeModal('mutationModal');
+                // TODO: API call to reject
+            }
+        }
+
+        function approveWithRemarks() {
+            const remarks = document.getElementById('legalRemarks').value;
+            if (!remarks) {
+                alert('Please enter legal remarks before approving.');
+                return;
+            }
+            alert('Mutation approved with remarks!');
+        }
+
+        function rejectWithRemarks() {
+            const remarks = document.getElementById('legalRemarks').value;
+            if (!remarks) {
+                alert('Please enter rejection reason before rejecting.');
+                return;
+            }
+            alert('Mutation rejected with remarks!');
+        }
+
+        function rejectMutation(mutationId) {
+            const reason = prompt('Please enter rejection reason:');
+            if (reason) {
+                alert('Mutation rejected with reason: ' + reason);
+                // TODO: API call to reject
+            }
+        }
+
+        // Load Tahsildar data
+        async function loadTahsildarData() {
+            try {
+                // Load digitization requests
+                const digitResponse = await fetch('/api/workflows/tahsildar/digitization-pending/');
+                const digitData = await digitResponse.json();
+                
+                // Load mutation requests
+                const mutationResponse = await fetch('/api/workflows/tahsildar/mutation-pending/');
+                const mutationData = await mutationResponse.json();
+                
+                // Load AI reports
+                const aiResponse = await fetch('/api/workflows/tahsildar/ai-reports/');
+                const aiData = await aiResponse.json();
+                
+                // Update UI with real data
+                updateDigitizationRequests(digitData);
+                updateMutationRequests(mutationData);
+                updateAIReports(aiData);
+                
+            } catch (error) {
+                console.error('Error loading Tahsildar data:', error);
+            }
+        }
+
+        function updateDigitizationRequests(data) {
+            // Update with real data from API
+        }
+
+        function updateMutationRequests(data) {
+            // Update with real data from API
+        }
+
+        function updateAIReports(data) {
+            // Update with real data from API
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadTahsildarData();
+            setInterval(loadTahsildarData, 30000); // Refresh every 30 seconds
+        });
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>

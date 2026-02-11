@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VRO Dashboard - ILRS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .dashboard-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border-left: 4px solid #007bff;
+            margin-bottom: 1rem;
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .dashboard-card.danger {
+            border-left-color: #dc3545;
+        }
+
+        .dashboard-card.warning {
+            border-left-color: #ffc107;
+        }
+
+        .dashboard-card.success {
+            border-left-color: #28a745;
+        }
+
+        .dashboard-card.info {
+            border-left-color: #17a2b8;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 2rem;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem;
+            margin: -2rem -2rem 2rem -2rem;
+            border-radius: 12px 12px 0 0;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+        }
+
+        .debug-info {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-landmark"></i> ILRS - VRO Dashboard
+            </a>
+            <div class="navbar-nav ms-auto">
+                <span class="navbar-text">
+                    <i class="fas fa-user"></i> {{ vro_user.get_full_name }}
+                </span>
+                <a href="/logout/" class="btn btn-outline-light btn-sm ms-2">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid mt-4">
+        <!-- Debug Info -->
+        <div class="debug-info">
+            <strong>DEBUG INFO:</strong><br>
+            Template: vro_interface_new.html<br>
+            Timestamp: {% now "Y-m-d H:i:s" %}<br>
+            User: {{ vro_user.get_full_name }}<br>
+            Page Size: {{ request|length }} bytes
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card stat-card">
+                    <div class="card-body text-center">
+                        <h3>{{ total_parcels }}</h3>
+                        <p class="mb-0">Total Land Parcels</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stat-card">
+                    <div class="card-body text-center">
+                        <h3>{{ active_parcels }}</h3>
+                        <p class="mb-0">Active Parcels</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stat-card">
+                    <div class="card-body text-center">
+                        <h3>{{ pending_mutations }}</h3>
+                        <p class="mb-0">Pending Mutations</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stat-card">
+                    <div class="card-body text-center">
+                        <h3>{{ pending_blockings }}</h3>
+                        <p class="mb-0">Pending Blockings</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Function Cards -->
+        <div class="row">
+            <!-- Land Record Digitization -->
+            <div class="col-md-4 mb-4">
+                <div class="card dashboard-card info" onclick="testFunction('digitization')">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <i class="fas fa-file-alt"></i> Land Record Digitization
+                        </h5>
+                        <p class="card-text">Create new land records and digitize existing documents</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="badge bg-info">New</span>
+                            <small class="text-muted">Click to test</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mutation Request -->
+            <div class="col-md-4 mb-4">
+                <div class="card dashboard-card warning" onclick="testFunction('mutation')">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <i class="fas fa-exchange-alt"></i> Mutation Request
+                        </h5>
+                        <p class="card-text">Initiate sale, inheritance, or correction mutations</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="badge bg-warning">Critical</span>
+                            <small class="text-muted">Click to test</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Record Blocking -->
+            <div class="col-md-4 mb-4">
+                <div class="card dashboard-card danger" onclick="testFunction('blocking')">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <i class="fas fa-ban"></i> Record Blocking
+                        </h5>
+                        <p class="card-text">Block land records for disputes or legal cases</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="badge bg-danger">Anti-Abuse</span>
+                            <small class="text-muted">Click to test</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sale / Inheritance -->
+            <div class="col-md-4 mb-4">
+                <div class="card dashboard-card success" onclick="testFunction('sale')">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <i class="fas fa-handshake"></i> Sale / Inheritance
+                        </h5>
+                        <p class="card-text">Process land sale and inheritance requests</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="badge bg-success">Document</span>
+                            <small class="text-muted">Click to test</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- View Land Details -->
+            <div class="col-md-4 mb-4">
+                <div class="card dashboard-card info" onclick="testFunction('details')">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <i class="fas fa-search"></i> View Land Details
+                        </h5>
+                        <p class="card-text">Access land parcel information (alerts sent)</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="badge bg-info">Access</span>
+                            <small class="text-muted">Click to test</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Consent Status -->
+            <div class="col-md-4 mb-4">
+                <div class="card dashboard-card info" onclick="testFunction('consent')">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <i class="fas fa-check-circle"></i> Consent Status
+                        </h5>
+                        <p class="card-text">View owner and nominee consent status</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="badge bg-info">Status</span>
+                            <small class="text-muted">Click to test</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Test Modal -->
+    <div id="testModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Function Test</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="testContent"></div>
+                <div class="debug-info" id="debugInfo"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeTestModal()">Close</button>
+                <button type="button" class="btn btn-primary" onclick="testAPI()">Test API</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DEBUG: Log when script loads
+        console.log('VRO Interface Script Loaded - NEW TEMPLATE');
+        
+        // CSRF Cookie Helper Function - MUST be defined before use
+        function getCookie(name) {
+            console.log('getCookie called for:', name);
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            console.log('getCookie result:', cookieValue);
+            return cookieValue;
+        }
+
+        // Modal management
+        function openModal(modalId) {
+            console.log('Opening modal:', modalId);
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.style.display = 'block';
+                console.log('Modal opened successfully');
+            } else {
+                console.error('Modal not found:', modalId);
+            }
+        }
+
+        function closeModal(modalId) {
+            console.log('Closing modal:', modalId);
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.style.display = 'none';
+                console.log('Modal closed successfully');
+            } else {
+                console.error('Modal not found:', modalId);
+            }
+        }
+
+        function closeTestModal() {
+            closeModal('testModal');
+        }
+
+        // Test function for debugging
+        function testFunction(functionType) {
+            console.log('Testing function:', functionType);
+            
+            const content = document.getElementById('testContent');
+            const debugInfo = document.getElementById('debugInfo');
+            
+            let html = '<h6>Testing: ' + functionType + '</h6>';
+            html += '<p>This is a test to verify button functionality is working.</p>';
+            
+            let debug = '<strong>Debug Info:</strong><br>';
+            debug += 'Function: ' + functionType + '<br>';
+            debug += 'Timestamp: ' + new Date().toISOString() + '<br>';
+            debug += 'User Agent: ' + navigator.userAgent.substring(0, 50) + '...<br>';
+            debug += 'getCookie available: ' + (typeof getCookie === 'function' ? 'YES' : 'NO') + '<br>';
+            
+            // Test getCookie function
+            try {
+                const csrfToken = getCookie('csrftoken');
+                debug += 'CSRF Token: ' + (csrfToken ? 'FOUND' : 'NOT FOUND') + '<br>';
+            } catch (e) {
+                debug += 'CSRF Token Error: ' + e.message + '<br>';
+            }
+            
+            content.innerHTML = html;
+            debugInfo.innerHTML = debug;
+            
+            openModal('testModal');
+        }
+
+        // Test API call
+        function testAPI() {
+            console.log('Testing API call...');
+            
+            const debugInfo = document.getElementById('debugInfo');
+            debugInfo.innerHTML += '<br><strong>Testing API...</strong><br>';
+            
+            // Test system status API
+            fetch('/api/workflows/system-status/', {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => {
+                console.log('API Response status:', response.status);
+                debugInfo.innerHTML += 'API Status: ' + response.status + '<br>';
+                return response.json();
+            })
+            .then(data => {
+                console.log('API Response data:', data);
+                debugInfo.innerHTML += 'API Data: ' + JSON.stringify(data).substring(0, 100) + '...<br>';
+                debugInfo.innerHTML += '<strong>API Test Successful!</strong><br>';
+            })
+            .catch(error => {
+                console.error('API Error:', error);
+                debugInfo.innerHTML += 'API Error: ' + error.message + '<br>';
+            });
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM Content Loaded - VRO Interface Ready');
+            
+            // Test that all functions are available
+            const functions = [
+                'getCookie', 'openModal', 'closeModal', 'testFunction', 
+                'closeTestModal', 'testAPI'
+            ];
+            
+            functions.forEach(funcName => {
+                if (typeof window[funcName] === 'function') {
+                    console.log('✓ Function available:', funcName);
+                } else {
+                    console.error('✗ Function missing:', funcName);
+                }
+            });
+        });
+
+        console.log('VRO Interface Script Setup Complete');
+    </script>
+</body>
+</html>

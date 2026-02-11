@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ILRS - Intelligent Land Registry System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo h1 {
+            font-size: 1.8rem;
+            color: #2d3748;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #4299e1, #3182ce);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn:hover {
+            background: linear-gradient(135deg, #3182ce, #2c5282);
+            transform: translateY(-2px);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #4299e1;
+            color: #4299e1;
+        }
+
+        .btn-outline:hover {
+            background: #4299e1;
+            color: white;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .hero-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 3rem;
+            text-align: center;
+            margin-bottom: 3rem;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+
+        .hero-title {
+            font-size: 2.5rem;
+            color: #2d3748;
+            margin-bottom: 1rem;
+        }
+
+        .hero-subtitle {
+            font-size: 1.2rem;
+            color: #718096;
+            margin-bottom: 2rem;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature-title {
+            font-size: 1.3rem;
+            color: #2d3748;
+            margin-bottom: 1rem;
+        }
+
+        .feature-description {
+            color: #718096;
+            line-height: 1.6;
+        }
+
+        .stats-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            text-align: center;
+        }
+
+        .stat-item {
+            padding: 1rem;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #4299e1;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: #718096;
+            font-weight: 500;
+        }
+
+        .legal-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .legal-title {
+            font-size: 1.8rem;
+            color: #2d3748;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .legal-rules {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+
+        .legal-rule {
+            background: #f7fafc;
+            padding: 1rem;
+            border-radius: 8px;
+            border-left: 4px solid #4299e1;
+        }
+
+        .legal-rule h4 {
+            color: #2d3748;
+            margin-bottom: 0.5rem;
+        }
+
+        .legal-rule p {
+            color: #718096;
+            font-size: 0.9rem;
+        }
+
+        .alert {
+            background: #fed7d7;
+            border: 1px solid #feb2b2;
+            color: #c53030;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .alert-info {
+            background: #bee3f8;
+            border-color: #90cdf4;
+            color: #2c5282;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 1rem;
+            }
+
+            .hero-section {
+                padding: 2rem 1rem;
+            }
+
+            .hero-title {
+                font-size: 2rem;
+            }
+
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .nav-buttons {
+                flex-direction: column;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <span style="font-size: 2.5rem;">🏛️</span>
+                <h1>Intelligent Land Registry System</h1>
+            </div>
+            <div class="nav-buttons">
+                <a href="/login/" class="btn">Login</a>
+                <a href="/admin/" class="btn btn-outline">Admin Panel</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Hero Section -->
+        <section class="hero-section">
+            <h1 class="hero-title">Welcome to ILRS</h1>
+            <p class="hero-subtitle">
+                Secure, Transparent, and Accountable Land Registry Management System
+            </p>
+            <div class="alert alert-info">
+                <strong>🔒 Public Information Portal:</strong> This interface provides general information about the ILRS system. 
+                For accessing land records or initiating requests, please login with your authorized credentials.
+            </div>
+        </section>
+
+        <!-- System Statistics (Public) -->
+        <section class="stats-section">
+            <h2 style="text-align: center; margin-bottom: 2rem; color: #2d3748;">System Overview</h2>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-number" id="total-parcels">-</div>
+                    <div class="stat-label">Total Land Parcels</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="active-parcels">-</div>
+                    <div class="stat-label">Active Records</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="registered-users">-</div>
+                    <div class="stat-label">Registered Users</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="system-uptime">-</div>
+                    <div class="stat-label">System Uptime</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Key Features -->
+        <section class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">🔐</div>
+                <h3 class="feature-title">Owner-Controlled Access</h3>
+                <p class="feature-description">
+                    Land owners have complete control over their land records with mandatory consent for any changes
+                </p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">👥</div>
+                <h3 class="feature-title">Dual Authorization</h3>
+                <p class="feature-description">
+                    Nominee-based dual authorization prevents unauthorized changes and fraud
+                </p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📱</div>
+                <h3 class="feature-title">Feature Phone Support</h3>
+                <p class="feature-description">
+                    Complete support for SMS, IVR, and USSD for users without smartphones
+                </p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🤖</div>
+                <h3 class="feature-title">AI-Assisted Analysis</h3>
+                <p class="feature-description">
+                    AI provides fraud risk analysis and document verification as advisory tools only
+                </p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📊</div>
+                <h3 class="feature-title">Immutable Audit Trails</h3>
+                <p class="feature-description">
+                    Complete audit logging ensures transparency and accountability for all actions
+                </p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">⚖️</div>
+                <h3 class="feature-title">Legal Process Integrity</h3>
+                <p class="feature-description">
+                    Maintains existing legal land processes while preventing fraud and collusion
+                </p>
+            </div>
+        </section>
+
+        <!-- Legal Rules -->
+        <section class="legal-section">
+            <h2 class="legal-title">🔒 System Rules & Compliance</h2>
+            <div class="legal-rules">
+                <div class="legal-rule">
+                    <h4>🚫 No Silent Changes</h4>
+                    <p>Every land record change triggers mandatory alerts to owner and nominee</p>
+                </div>
+                <div class="legal-rule">
+                    <h4>✅ Dual Consent Required</h4>
+                    <p>Both owner and nominee must approve mutations, sales, and blocking</p>
+                </div>
+                <div class="legal-rule">
+                    <h4>🤖 AI Advisory Only</h4>
+                    <p>AI provides risk analysis but never makes automatic decisions</p>
+                </div>
+                <div class="legal-rule">
+                    <h4>📊 Complete Audit Trail</h4>
+                    <p>All actions are logged immutably for vigilance oversight</p>
+                </div>
+                <div class="legal-rule">
+                    <h4>📱 Universal Access</h4>
+                    <p>Feature phone users can access all services via SMS/IVR/USSD</p>
+                </div>
+                <div class="legal-rule">
+                    <h4>⚖️ Human Control</h4>
+                    <p>Government officials maintain legal decision authority</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Registration Information -->
+        <section class="legal-section">
+            <h2 class="legal-title">📋 Registration Process</h2>
+            <div class="alert">
+                <strong>⚠️ Important:</strong> Self-registration is not allowed. Land owners must register through authorized channels.
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; margin-top: 1rem;">
+                <div class="legal-rule">
+                    <h4>🏢 CSC Registration</h4>
+                    <p>Visit Common Service Center with identity documents</p>
+                </div>
+                <div class="legal-rule">
+                    <h4>🏛️ VRO Office</h4>
+                    <p>Register at Village Revenue Officer office</p>
+                </div>
+                <div class="legal-rule">
+                    <h4>📱 Mobile Verification</h4>
+                    <p>Mobile number verification is mandatory</p>
+                </div>
+                <div class="legal-rule">
+                    <h4>👥 Nominee Registration</h4>
+                    <p>Nominee must be registered during onboarding</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact Information -->
+        <section class="legal-section">
+            <h2 class="legal-title">📞 Contact & Support</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem;">
+                <div class="legal-rule">
+                    <h4>🏢 District Office</h4>
+                    <p>Collector Office, District Headquarters</p>
+                    <p>📞 1800-XXX-XXXX</p>
+                </div>
+                <div class="legal-rule">
+                    <h4>🏛️ Revenue Office</h4>
+                    <p>Tahsildar Office, Taluk Headquarters</p>
+                    <p>📞 1800-YYY-YYYY</p>
+                </div>
+                <div class="legal-rule">
+                    <h4>💻 Technical Support</h4>
+                    <p>ILRS Helpdesk</p>
+                    <p>📞 1800-ZZZ-ZZZZ</p>
+                </div>
+                <div class="legal-rule">
+                    <h4>📧 Email Support</h4>
+                    <p>ilrs.support@gov.in</p>
+                    <p>24x7 Support Available</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // Load public statistics
+        async function loadPublicStats() {
+            try {
+                const response = await fetch('/api/workflows/system-status/');
+                const stats = await response.json();
+                
+                document.getElementById('total-parcels').textContent = stats.land_parcels?.total || 'N/A';
+                document.getElementById('active-parcels').textContent = stats.land_parcels?.active || 'N/A';
+                document.getElementById('registered-users').textContent = stats.users?.total || 'N/A';
+                document.getElementById('system-uptime').textContent = '99.9%';
+                
+            } catch (error) {
+                console.error('Error loading stats:', error);
+                document.getElementById('total-parcels').textContent = 'Loading...';
+                document.getElementById('active-parcels').textContent = 'Loading...';
+                document.getElementById('registered-users').textContent = 'Loading...';
+                document.getElementById('system-uptime').textContent = 'Loading...';
+            }
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadPublicStats();
+            setInterval(loadPublicStats, 60000); // Refresh every minute
+        });
+    </script>
+</body>
+</html>
