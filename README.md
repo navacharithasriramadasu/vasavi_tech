@@ -320,3 +320,4 @@ AADHAAR_VALIDATION_URL=https://mock-aadhaar-gov.in/api/validate
 This system is designed specifically for Indian government requirements and compliance with land registry regulations. All security measures are implemented to prevent fraud and ensure data integrity while providing accessibility to all citizens, including those using feature phones.
 "# v_tech" 
 "# v_tech" 
+"# v_tech" 
